@@ -39,7 +39,7 @@ export function goalMet(count: number, target: number, direction: GoalDirection)
 function queue(queueId: string, name: string, description: string, color: Color) {
   return { name, description, color, queueId };
 }
-const claimColumns = ['Payment Date', 'Fund Transfer Date', 'Remittance Sent'] as const;
+const claimColumns = ['Payment Amount', 'Payment Date', 'Fund Transfer Date', 'Remittance Sent'] as const;
 const capitationColumns = [
   'Payment Due',
   'Payment Received',
@@ -56,6 +56,7 @@ const yesNo = (value: boolean) => (value ? 'Yes' : 'No');
 function paymentCells(item: WorkItem): Partial<Record<PaymentColumn, string>> {
   if (item.payee !== undefined) {
     return {
+      'Payment Amount': usd.format(item.paymentAmountCents / 100),
       'Payment Date': displayDate(item.paymentDate),
       'Fund Transfer Date': displayDate(item.fundTransferDate),
       'Remittance Sent': yesNo(item.remittanceSent),
@@ -74,9 +75,9 @@ export const definitions = [
   {
     id: 'claims',
     fields: { identifier: 'Claim Number', name: 'Payee', columns: claimColumns },
-    name: 'Claims Payments',
+    name: 'Claims',
     icon: '🏥',
-    subtitle: 'Provider payment processing',
+    subtitle: 'Provider claim payments',
     unit: 'Open Claims',
     accent: '#7451e5',
     rows: [
@@ -91,7 +92,7 @@ export const definitions = [
   {
     id: 'capitation',
     fields: { identifier: 'Member ID', name: 'Member', columns: capitationColumns },
-    name: 'Capitation Revenue',
+    name: 'Revenue',
     icon: '🧾',
     subtitle: 'Monthly capitation reconciliation',
     unit: 'Open Items',
@@ -110,7 +111,7 @@ export const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 export const healthPlans = ['Cedar Ridge HMO', 'Harbor Point PPO', 'Summit Grove EPO'];
 
 export function cents(value: string) {
-  if (!/^\d+(\.\d{1,2})?$/.test(value)) return NaN;
+  if (!/^-?\d+(\.\d{1,2})?$/.test(value)) return NaN;
   const [whole, fraction = ''] = value.split('.');
   return Number(whole + fraction.padEnd(2, '0'));
 }
@@ -124,6 +125,7 @@ function validPayment(item: WorkItem) {
   if (!validDate(item.paymentDueDate)) return false;
   if (item.payee !== undefined) {
     return (
+      Number.isSafeInteger(item.paymentAmountCents) &&
       typeof item.remittanceSent === 'boolean' &&
       (item.paymentDate === null || validDate(item.paymentDate)) &&
       (item.fundTransferDate === null ||
@@ -134,9 +136,7 @@ function validPayment(item: WorkItem) {
   }
   return (
     Number.isSafeInteger(item.paymentDueCents) &&
-    item.paymentDueCents >= 0 &&
     Number.isSafeInteger(item.paymentReceivedCents) &&
-    item.paymentReceivedCents >= 0 &&
     [item.isAdjustment, item.validated, item.posted].every((value) => typeof value === 'boolean') &&
     (!item.posted || item.validated)
   );

@@ -8,7 +8,7 @@ import { Shell } from './shell';
 import { appConfig } from './app.config';
 import { WorkflowService } from './core/services/workflow.service';
 import { Router } from '@angular/router';
-import { goalMet, snapshot, sum, periods, taskDueRange, dueRanges } from './workflow';
+import { cents, goalMet, snapshot, sum, periods, taskDueRange, dueRanges } from './workflow';
 
 // jsdom does not load the application's global stylesheet link.
 @Component({
@@ -83,9 +83,9 @@ describe('Finance workflows', () => {
     expect(Array.from(page.querySelectorAll('nav a'), (link) => link.textContent?.trim())).toEqual([
       'Workflow',
       'Organization chart',
-      'Claims Payments',
-      'Capitation Revenue',
-      'Payment Processing',
+      'Claims',
+      'Revenue',
+      'Invoice Processing',
     ]);
     await click('.chip');
     expect(page.querySelector('.listing a')?.textContent).toContain('Workflow');
@@ -101,7 +101,7 @@ describe('Finance workflows', () => {
     expect(headers()[2]).toBe('Payee / Member');
     expect(page.querySelectorAll('.listing tbody tr')).toHaveLength(51);
     await click('nav a[href$="/capitation"]');
-    expect(page.querySelector('.listing h2')?.textContent).toContain('Capitation Revenue');
+    expect(page.querySelector('.listing h2')?.textContent).toContain('Revenue');
     expect(page.querySelectorAll('.listing tbody tr')).toHaveLength(126);
     expect(page.querySelector('.listing tbody td')?.textContent?.trim()).toMatch(/^CAP-/);
     expect(headers().slice(0, 3)).toEqual(['Member ID', 'Health Plan', 'Member']);
@@ -121,8 +121,9 @@ describe('Finance workflows', () => {
     expect(page.querySelectorAll('.listing tbody tr')).toHaveLength(1);
     await click('nav a');
     await click('a[href$="/claim-1"]');
-    expect(headers().slice(-4)).toEqual([
+    expect(headers().slice(-5)).toEqual([
       'Payment Due Date',
+      'Payment Amount',
       'Payment Date',
       'Fund Transfer Date',
       'Remittance Sent',
@@ -191,6 +192,29 @@ it('keeps saved work when converting the revenue queues', async () => {
   await repo.load(true);
 });
 
+it('adds missing claim amounts on upgrade and preserves prior edits', async () => {
+  const repo = TestBed.inject(WorkflowRepository);
+  const { items } = await repo.load(true);
+  const claim = items.find((item) => item.id === 'CL-1-0002')!;
+  if (claim.payee === undefined) throw new Error('Expected claim');
+  const { paymentAmountCents, ...old } = claim;
+  const db = repo['db'];
+  await db.table('items').put({ ...old, payee: 'Edited Clinic' });
+  await db.table('metadata').put({ key: 'dataset', version: 6 });
+  const migrated = await repo.load();
+  expect(paymentAmountCents).toBe(-12102);
+  expect(migrated.items).toContainEqual({ ...claim, payee: 'Edited Clinic' });
+  expect(await repo.load()).toEqual(migrated);
+  await repo.load(true);
+});
+
+it('parses signed dollars without rounding fractional cents', () => {
+  expect(cents('-0.01')).toBe(-1);
+  expect(cents('-123.4')).toBe(-12340);
+  expect(cents('-1.001')).toBeNaN();
+  expect(cents('--1')).toBeNaN();
+});
+
 it('restores received amounts for version 4 records and local arrivals', async () => {
   const repo = TestBed.inject(WorkflowRepository);
   const { items } = await repo.load(true);
@@ -253,8 +277,8 @@ it('edits individual entries, reconciles queue counts and resets saved changes',
   await expect(service.update({ ...receipt, posted: true, validated: false })).rejects.toThrow();
   await expect(service.update({ ...receipt, paymentDueCents: 1.5 })).rejects.toThrow();
 
-  const changed = { ...claim, payee: 'Demo Clinic', queueId: 'claim-3', days: 42 };
-  const paid = { ...receipt, member: 'Demo Member', paymentReceivedCents: 12345 };
+  const changed = { ...claim, payee: 'Demo Clinic', paymentAmountCents: cents('-0.01'), queueId: 'claim-3', days: 42 };
+  const paid = { ...receipt, member: 'Demo Member', paymentDueCents: -12345, paymentReceivedCents: cents('-123.45') };
   await service.update(changed);
   await service.update(paid);
   const rows = service.board().cards[0].rows;

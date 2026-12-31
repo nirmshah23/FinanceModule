@@ -52,7 +52,7 @@ test('process a mixed batch, download, void and retain invoice history', async (
   await step('Open invoices');
   await first.getByRole('button',{name:'Delete'}).click();
   await expect(first).toHaveCount(0);
-  await page.getByRole('button',{name:'Reset payment demo data'}).click();
+  await page.getByRole('button',{name:'Reset invoice demo data'}).click();
   await expect(first.getByRole('checkbox')).toBeVisible();
   await all.check();
   await page.getByText('Create batch').click();

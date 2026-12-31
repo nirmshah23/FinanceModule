@@ -34,6 +34,7 @@ export class EntryEditor {
   readonly plans = healthPlans;
   readonly error = signal('');
   readonly saving = signal(false);
+  amount = this.item.payee !== undefined ? (this.item.paymentAmountCents / 100).toFixed(2) : '';
   due = this.item.member !== undefined ? (this.item.paymentDueCents / 100).toFixed(2) : '';
   received =
     this.item.member !== undefined ? (this.item.paymentReceivedCents / 100).toFixed(2) : '';
@@ -43,6 +44,9 @@ export class EntryEditor {
     const item = { ...this.item };
     if (!(item.payee ?? item.member).trim()) return this.error.set('Enter a name.');
     if (item.payee !== undefined) {
+      item.paymentAmountCents = cents(this.amount);
+      if (!Number.isSafeInteger(item.paymentAmountCents))
+        return this.error.set('Enter a USD amount with up to two decimal places.');
       item.payee = item.payee.trim();
       item.paymentDate ||= null;
       item.fundTransferDate ||= null;
@@ -53,7 +57,7 @@ export class EntryEditor {
       item.paymentDueCents = cents(this.due);
       item.paymentReceivedCents = cents(this.received);
       if (![item.paymentDueCents, item.paymentReceivedCents].every(Number.isSafeInteger))
-        return this.error.set('Enter nonnegative USD amounts with up to two decimal places.');
+        return this.error.set('Enter USD amounts with up to two decimal places.');
       if (item.posted && !item.validated)
         return this.error.set('Posted entries must be validated.');
     }

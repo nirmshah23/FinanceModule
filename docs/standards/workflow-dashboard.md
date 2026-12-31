@@ -1,6 +1,6 @@
 # Workflow dashboard UI standards
 
-Use the Claims Payments card as the reference for category dashboards on the Workflow screen. Reuse the [shared card template](../../src/app/app.html) and [workflow definitions](../../src/app/workflow.ts). Choose the icon, accent, title, subtitle, counting unit and categories for each workflow. Let the work determine how many categories appear.
+Use the Claims card as the reference for category dashboards on the Workflow screen. Reuse the [shared card template](../../src/app/app.html) and [workflow definitions](../../src/app/workflow.ts). Choose the icon, accent, title, subtitle, counting unit and categories for each workflow. Let the work determine how many categories appear.
 
 ## Screen layout
 

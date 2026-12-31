@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>Edit {{ item.payee !== undefined ? 'claim' : 'capitation revenue' }}</h2>
+<h2 mat-dialog-title>Edit {{ item.payee !== undefined ? 'claim' : 'revenue' }}</h2>
 <form ngNativeValidate (ngSubmit)="save()">
   <mat-dialog-content>
     <p>
@@ -42,6 +42,9 @@
       /></label>
       @if (item.payee !== undefined) {
         <label
+          >Payment Amount (USD)<input name="amount" required [(ngModel)]="amount"
+        /></label>
+        <label
           >Payment Date<input name="paymentDate" type="date" [(ngModel)]="item.paymentDate"
         /></label>
         <label
@@ -59,12 +62,11 @@
         >
       } @else {
         <label
-          >Payment Due (USD)<input name="due" inputmode="decimal" required [(ngModel)]="due"
+          >Payment Due (USD)<input name="due" required [(ngModel)]="due"
         /></label>
         <label
           >Payment Received (USD)<input
             name="received"
-            inputmode="decimal"
             required
             [(ngModel)]="received"
         /></label>

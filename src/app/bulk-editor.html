@@ -3,7 +3,7 @@
   <mat-dialog-content>
     <p>
       <strong>{{ items.length }} selected</strong> &middot;
-      {{ workflow?.name ?? 'Claims and capitation revenue' }}
+      {{ workflow?.name ?? 'Claims and Revenue' }}
     </p>
     <p>
       Only checked fields will change. Each new value applies to all selected entries.
@@ -91,7 +91,6 @@
               @default {
                 <input
                   required
-                  [attr.inputmode]="field.kind === 'money' ? 'decimal' : 'text'"
                   [name]="field.key"
                   [attr.aria-label]="field.label"
                   [(ngModel)]="field.value"

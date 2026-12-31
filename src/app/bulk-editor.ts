@@ -58,6 +58,7 @@ export class BulkEditor {
     if (this.claims)
       fields.push(
         { key: 'payee', label: 'Payee', kind: 'text' },
+        { key: 'paymentAmountCents', label: 'Payment Amount (USD)', kind: 'money' },
         { key: 'paymentDate', label: 'Payment Date', kind: 'optionalDate' },
         { key: 'fundTransferDate', label: 'Fund Transfer Date', kind: 'optionalDate' },
         { key: 'remittanceSent', label: 'Remittance Sent', kind: 'flag' },
@@ -84,7 +85,7 @@ export class BulkEditor {
       if (!value && field.kind !== 'optionalDate')
         return this.error.set('Enter a value for ' + field.label + '.');
       if (field.kind === 'money' && !Number.isSafeInteger(cents(value)))
-        return this.error.set('Enter nonnegative USD amounts with up to two decimal places.');
+        return this.error.set('Enter USD amounts with up to two decimal places.');
       switch (field.kind) {
         case 'money':
           changes.set(field.key, cents(value));

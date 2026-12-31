@@ -1,7 +1,7 @@
 <main>
   <header>
     <div>
-      <h2>Payment Processing</h2>
+      <h2>Invoice Processing</h2>
     </div>
     @if (stage() === 'open') {
     <button
@@ -13,7 +13,7 @@
     </button>
     }
   </header>
-  <nav aria-label="Payment steps">
+  <nav aria-label="Invoice processing steps">
     <a routerLink="/payment-processing" [attr.aria-current]="stage() === 'open' ? 'page' : null">Open invoices ({{open().length}})</a>
     <a routerLink="/payment-processing" [queryParams]="{step:'pending'}" [attr.aria-current]="stage() === 'pending' ? 'page' : null">Pending batches ({{groups().length}})</a>
     <a routerLink="/payment-processing" [queryParams]="{step:'issued'}" [attr.aria-current]="stage() === 'issued' ? 'page' : null">Issued payments ({{issued().length}})</a>
@@ -189,6 +189,6 @@
   </section>
   }
   <button matButton [disabled]="busy()" (click)="reset()">
-    Reset payment demo data
+    Reset invoice demo data
   </button>
 </main>

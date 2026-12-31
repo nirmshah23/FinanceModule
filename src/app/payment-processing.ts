@@ -131,7 +131,7 @@ export class PaymentProcessing {
   remove(row: Invoice) {
     if (
       confirm(
-        "Delete this invoice? It will disappear from Payment Processing.",
+        "Delete this invoice? It will disappear from Invoice Processing.",
       )
     )
       void this.run(async () => {
@@ -142,7 +142,7 @@ export class PaymentProcessing {
   confirmVoid(row: Invoice) {
     if (
       confirm(
-        "Void this payment and reopen the invoice for payment processing?",
+        "Void this payment and return the invoice to Open invoices?",
       )
     )
       void this.run(
@@ -153,7 +153,7 @@ export class PaymentProcessing {
   reset() {
     if (
       confirm(
-        "Reset all Payment Processing invoices, batches and payment history to sample data?",
+        "Reset all invoices, batches and payment history to sample data?",
       )
     )
       void this.run(async () => {

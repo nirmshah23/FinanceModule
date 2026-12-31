@@ -8,6 +8,7 @@
   | {
       payee: string;
       member?: never;
+      paymentAmountCents: number;
       paymentDate: string | null;
       fundTransferDate: string | null;
       remittanceSent: boolean;

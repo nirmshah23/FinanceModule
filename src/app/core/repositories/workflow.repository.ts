@@ -7,7 +7,7 @@ import capitation from '../../../../public/data/capitation-revenue.json';
 import { Plan, QueueTask, WorkflowState, WorkItem } from '../models/workflow';
 import { ages, definitions, healthPlans, validDate, validItem } from '../../workflow';
 
-const datasetVersion = 6;
+const datasetVersion = 7;
 export const seedTasks: QueueTask[] = tasks;
 
 function validateTaskSeeds() {
@@ -127,14 +127,25 @@ export class WorkflowRepository {
               capitation.find((row) => row.id === item.id) ??
               capitation.find(
                 (row) =>
-                  row.queueId === item.queueId && row.paymentDueCents === item.paymentDueCents,
+                  row.queueId === item.queueId && Math.abs(row.paymentDueCents) === Math.abs(item.paymentDueCents),
               );
             if (!source) throw new Error('Missing receipt example');
-            item.paymentReceivedCents = source.paymentReceivedCents;
+            item.paymentReceivedCents = item.paymentDueCents < 0
+              ? -Math.abs(source.paymentReceivedCents)
+              : Math.abs(source.paymentReceivedCents);
             if (!validItem(item)) throw new Error('Invalid receipt');
           });
-      } else if (version.version !== 5 && version.version !== datasetVersion)
+      } else if (![5, 6].includes(version.version) && version.version !== datasetVersion)
         throw new Error('Dataset update requires reset');
+      if (!reset && version && [4, 5, 6].includes(version.version)) {
+        await this.records.where('queueId').startsWith('claim-').modify((item) => {
+          if (item.payee === undefined) throw new Error('Invalid claim');
+          const source = claims.find((row) => row.id === item.id) ??
+            claims.find((row) => row.queueId === item.queueId);
+          if (!source) throw new Error('Missing claim example');
+          item.paymentAmountCents = source.paymentAmountCents;
+        });
+      }
       if (reset || version?.version !== datasetVersion) {
         validateTaskSeeds();
         const existing = new Set(await this.tasks.toCollection().primaryKeys());
