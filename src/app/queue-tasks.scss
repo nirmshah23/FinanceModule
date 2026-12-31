@@ -1,0 +1,65 @@
+﻿:host {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+form,
+article {
+  display: grid;
+  gap: 14px;
+}
+form > strong {
+  background: var(--blue-bg);
+  color: var(--blue);
+  padding: 12px;
+  border-radius: 8px;
+}
+.details {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+}
+label {
+  font-weight: 600;
+}
+textarea,
+input,
+select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px;
+  margin-top: 4px;
+  border: 1px solid var(--border-h);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+}
+input,
+select {
+  height: 44px;
+}
+input[readonly] {
+  background: var(--surface2);
+}
+button {
+  justify-self: start;
+}
+article {
+  border-top: 1px solid var(--border);
+  padding: 16px 0;
+  gap: 8px;
+}
+article p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.done {
+  color: var(--green);
+}

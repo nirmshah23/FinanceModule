@@ -1,0 +1,46 @@
+﻿export type WorkItem = {
+  assigneeId?: string | null;
+  id: string;
+  queueId: string;
+  days: number;
+  healthPlan: string;
+  paymentDueDate: string;
+} & (
+  | {
+      payee: string;
+      member?: never;
+      paymentDate: string | null;
+      fundTransferDate: string | null;
+      remittanceSent: boolean;
+    }
+  | {
+      member: string;
+      payee?: never;
+      paymentDueCents: number;
+      paymentReceivedCents: number;
+      isAdjustment: boolean;
+      validated: boolean;
+      posted: boolean;
+    }
+);
+export type GoalDirection = 'higher' | 'lower';
+export interface Plan {
+  direction?: GoalDirection;
+  goal?: number;
+}
+export interface TaskDetails {
+  description: string;
+  dueDate: string;
+  assigneeId: string;
+}
+export interface QueueTask extends TaskDetails {
+  id: string;
+  key: string;
+  title: string;
+  done: boolean;
+}
+export interface WorkflowState {
+  tasks: QueueTask[];
+  items: WorkItem[];
+  plans: Record<string, Plan>;
+}

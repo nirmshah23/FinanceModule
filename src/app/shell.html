@@ -1,0 +1,106 @@
+<header class="topbar">
+  <div class="brand">
+    <button
+      class="menu"
+      (click)="nav.toggle()"
+      aria-controls="navigation"
+      [attr.aria-expanded]="nav.opened"
+      [attr.aria-label]="nav.opened ? 'Collapse navigation' : 'Expand navigation'"
+    >
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path d="M3 5h18M3 12h18M3 19h18" />
+      </svg>
+    </button>
+    <div class="brand-mark">IVD</div>
+    <div>
+      <h1 class="brand-name">WORKFLOW</h1>
+      <div class="brand-role">Super Admin · Finance Management</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    @if (overview()) {
+      <div class="period-toggle" role="group" aria-label="Compare today with">
+        @for (p of periods; track p.key) {
+          <button
+            class="period-btn"
+            [class.active]="period() === $index"
+            [attr.aria-pressed]="period() === $index"
+            [title]="'Today vs last ' + p.name"
+            (click)="period.set($index)"
+          >
+            T→{{ p.key }}
+          </button>
+        }
+      </div>
+    }
+    <span class="live-dot"></span><span class="live-text">DEMO</span>
+    <div class="avatar">SA</div>
+  </div>
+</header>
+<mat-sidenav-container>
+  <mat-sidenav #nav id="navigation" [mode]="compact() ? 'over' : 'side'" [opened]="!compact()">
+    <nav aria-label="Finance">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        (click)="compact() && nav.close()"
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0zM9 9h7v7H9z" />
+        </svg>
+        Workflow</a
+      >
+      <a
+        routerLink="/organization"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        (click)="compact() && nav.close()"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          stroke="currentColor"
+          fill="none"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="M6 1h4v4H6zM8 5v3M3 11V8h10v3M1 11h4v4H1zM11 11h4v4h-4z" /></svg
+        >Organization chart
+      </a>
+      @for (card of board().cards; track card.id) {
+        <h2>
+          <a
+            [routerLink]="['/items', card.id]"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="compact() && nav.close()"
+            >{{ card.name }}</a
+          >
+        </h2>
+        @for (row of card.rows; track row.queueId) {
+          <a
+            [routerLink]="['/items', row.queueId]"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="compact() && nav.close()"
+            ><i [style.background]="'var(--' + row.color + ')'"></i>{{ row.name }}</a
+          >
+        }
+      }
+    </nav>
+  </mat-sidenav>
+  <mat-sidenav-content tabindex="-1">
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

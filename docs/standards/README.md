@@ -1,0 +1,26 @@
+# Project standards
+
+This directory holds project-specific development rules and instructions. Add links here as more detailed standards are introduced.
+
+## Application scope
+
+- Target Angular 22, Angular Material 22 and Angular CDK 22. Keep Material and CDK on matching versions.
+- Run the mockup entirely in the browser. Simulate data access and workflow actions locally. Keep backend services, live payer integrations and real transactions outside the mockup.
+- Use synthetic data only. Never include real member, patient, claim or payment information.
+
+## Finance workflows
+
+- Follow the [Workflow dashboard UI standards](workflow-dashboard.md) when designing or extending a dashboard on the Workflow screen.
+- Use US English, USD and unambiguous reporting periods. Label service periods and payment dates separately when both appear.
+- Derive totals and variances from the underlying mock records. Use integer cents for dollar arithmetic and document any rounding or sign conventions.
+- Label simulated actions clearly. Document illustrative business assumptions so reviewers can distinguish them from confirmed payer rules.
+
+## Verification
+
+On Windows x64, run `.\Restart-App.ps1` from the project folder in PowerShell. Node 22.20.0 with npm is sufficient. Allow time for npm to download dependencies on the first run. Use `-Port 4300` to target a different port. Press Ctrl+C to stop the server.
+
+Run relevant tests and the build when available. For changed screens, check keyboard navigation, empty results and consistency between detail rows and totals. Report any checks that could not run.
+
+## Data architecture
+
+Follow the [browser data architecture](data-architecture.md) for JSON seeds, IndexedDB, services, repositories and reset behavior.

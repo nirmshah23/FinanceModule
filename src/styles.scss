@@ -1,0 +1,59 @@
+﻿@use '@angular/material' as mat;
+@use './workflow';
+@import '@fontsource-variable/plus-jakarta-sans/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+
+html:root {
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: 'Plus Jakarta Sans Variable',
+      density: -2,
+    )
+  );
+  --sans: 'Plus Jakarta Sans Variable', sans-serif;
+  --mono: 'JetBrains Mono Variable', monospace;
+  --muted: #676e84;
+  --red: #ca323d;
+  --green: #087c5b;
+  --amber: #986000;
+  --blue: #2463c4;
+}
+body,
+h1,
+h2 {
+  margin: 0;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+button:focus-visible {
+  outline: 2px solid #235dba;
+  outline-offset: 1px;
+}
+.drawer {
+  @include mat.dialog-overrides(
+    (
+      container-shape: 0,
+      container-color: white,
+    )
+  );
+}
+.drawer mat-dialog-content {
+  max-height: none;
+  flex: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

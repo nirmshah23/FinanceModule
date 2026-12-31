@@ -1,0 +1,254 @@
+[
+  {
+    "id": "demo-task-01",
+    "key": "claim-1:3",
+    "assigneeId": "E04",
+    "dueDate": "2026-12-26",
+    "title": "Payment Overdue | >30 Days | Reading: 2 | Goal: Not configured",
+    "description": "Contact the payee about the oldest outstanding payments.",
+    "done": false
+  },
+  {
+    "id": "demo-task-02",
+    "key": "claim-2:2",
+    "assigneeId": "E04",
+    "dueDate": "2026-12-29",
+    "title": "Failed Transfers | 8–30 Days | Reading: 1 | Goal: Not configured",
+    "description": "Review bank return codes and document the next retry.",
+    "done": false
+  },
+  {
+    "id": "demo-task-03",
+    "key": "claim-3:1",
+    "assigneeId": "E04",
+    "dueDate": "2026-12-30",
+    "title": "Payment Holds | 2–7 Days | Reading: 12 | Goal: Not configured",
+    "description": "Check the missing payment information on recent holds.",
+    "done": false
+  },
+  {
+    "id": "demo-task-04",
+    "key": "claim-5:4",
+    "assigneeId": "E04",
+    "dueDate": "2027-01-02",
+    "title": "Ready to Pay | Total | Reading: 49 | Goal: Not configured",
+    "description": "Confirm the next payment batch is ready for release.",
+    "done": false
+  },
+  {
+    "id": "demo-task-05",
+    "key": "claim-1:2",
+    "assigneeId": "E05",
+    "dueDate": "2026-12-30",
+    "title": "Payment Overdue | 8–30 Days | Reading: 4 | Goal: Not configured",
+    "description": "Identify overdue payments missing approval.",
+    "done": false
+  },
+  {
+    "id": "demo-task-06",
+    "key": "claim-3:2",
+    "assigneeId": "E05",
+    "dueDate": "2026-12-31",
+    "title": "Payment Holds | 8–30 Days | Reading: 6 | Goal: Not configured",
+    "description": "Collect documentation for unresolved payment holds.",
+    "done": false
+  },
+  {
+    "id": "demo-task-07",
+    "key": "claim-2:4",
+    "assigneeId": "E05",
+    "dueDate": "2027-01-06",
+    "title": "Failed Transfers | Total | Reading: 6 | Goal: Not configured",
+    "description": "Reconcile returned transfers with the retry log.",
+    "done": false
+  },
+  {
+    "id": "demo-task-08",
+    "key": "claim-6:4",
+    "assigneeId": "E05",
+    "dueDate": "2027-01-14",
+    "title": "Remittance Ready | Total | Reading: 20 | Goal: Not configured",
+    "description": "Verify remittance delivery for the month-end batch.",
+    "done": false
+  },
+  {
+    "id": "demo-task-09",
+    "key": "claim-2:1",
+    "assigneeId": "E06",
+    "dueDate": "2026-12-28",
+    "title": "Failed Transfers | 2–7 Days | Reading: 3 | Goal: Not configured",
+    "description": "Confirm corrected transfer details with the payment team.",
+    "done": false
+  },
+  {
+    "id": "demo-task-10",
+    "key": "claim-6:0",
+    "assigneeId": "E06",
+    "dueDate": "2026-12-30",
+    "title": "Remittance Ready | 0–1 Day | Reading: 16 | Goal: Not configured",
+    "description": "Review newly generated remittance notices.",
+    "done": false
+  },
+  {
+    "id": "demo-task-11",
+    "key": "claim-5:1",
+    "assigneeId": "E06",
+    "dueDate": "2027-01-07",
+    "title": "Ready to Pay | 2–7 Days | Reading: 17 | Goal: Not configured",
+    "description": "Check provider totals before the next payment run.",
+    "done": false
+  },
+  {
+    "id": "demo-task-12",
+    "key": "claim-4:4",
+    "assigneeId": "E02",
+    "dueDate": "2026-12-30",
+    "title": "Approval Needed | Total | Reading: 19 | Goal: Not configured",
+    "description": "Review pending approvals with the claims team.",
+    "done": false
+  },
+  {
+    "id": "demo-task-13",
+    "key": "claim-1:4",
+    "assigneeId": "E02",
+    "dueDate": "2027-01-30",
+    "title": "Payment Overdue | Total | Reading: 14 | Goal: Not configured",
+    "description": "Summarize recurring causes of payment delays.",
+    "done": false
+  },
+  {
+    "id": "demo-task-14",
+    "key": "capitation-1:3",
+    "assigneeId": "E07",
+    "dueDate": "2026-12-27",
+    "title": "Overdue Capitation | >30 Days | Reading: 5 | Goal: Not configured",
+    "description": "Request an update on outstanding capitation receipts.",
+    "done": false
+  },
+  {
+    "id": "demo-task-15",
+    "key": "capitation-2:2",
+    "assigneeId": "E07",
+    "dueDate": "2026-12-30",
+    "title": "Underpayments | 8–30 Days | Reading: 2 | Goal: Not configured",
+    "description": "Compare receipts with the contracted rates.",
+    "done": false
+  },
+  {
+    "id": "demo-task-16",
+    "key": "capitation-3:1",
+    "assigneeId": "E07",
+    "dueDate": "2027-01-01",
+    "title": "Unmatched Receipts | 2–7 Days | Reading: 9 | Goal: Not configured",
+    "description": "Match unidentified receipts to the member roster.",
+    "done": false
+  },
+  {
+    "id": "demo-task-17",
+    "key": "capitation-5:4",
+    "assigneeId": "E07",
+    "dueDate": "2027-01-09",
+    "title": "Ready to Accrue | Total | Reading: 34 | Goal: Not configured",
+    "description": "Check the accrual totals against the monthly roster.",
+    "done": false
+  },
+  {
+    "id": "demo-task-18",
+    "key": "capitation-2:4",
+    "assigneeId": "E08",
+    "dueDate": "2026-12-29",
+    "title": "Underpayments | Total | Reading: 7 | Goal: Not configured",
+    "description": "Follow up on short payments with the plan.",
+    "done": false
+  },
+  {
+    "id": "demo-task-19",
+    "key": "capitation-3:2",
+    "assigneeId": "E08",
+    "dueDate": "2026-12-28",
+    "title": "Unmatched Receipts | 8–30 Days | Reading: 5 | Goal: Not configured",
+    "description": "Resolve older receipts with missing member references.",
+    "done": false
+  },
+  {
+    "id": "demo-task-20",
+    "key": "capitation-4:4",
+    "assigneeId": "E08",
+    "dueDate": "2027-01-03",
+    "title": "Rate Adjustments | Total | Reading: 13 | Goal: Not configured",
+    "description": "Review retroactive membership changes.",
+    "done": false
+  },
+  {
+    "id": "demo-task-21",
+    "key": "capitation-6:4",
+    "assigneeId": "E08",
+    "dueDate": "2027-01-05",
+    "title": "Ready to Post | Total | Reading: 26 | Goal: Not configured",
+    "description": "Confirm reconciliation before posting.",
+    "done": false
+  },
+  {
+    "id": "demo-task-22",
+    "key": "capitation-1:2",
+    "assigneeId": "E09",
+    "dueDate": "2026-12-30",
+    "title": "Overdue Capitation | 8–30 Days | Reading: 7 | Goal: Not configured",
+    "description": "Prepare a list of missing member-month payments.",
+    "done": false
+  },
+  {
+    "id": "demo-task-23",
+    "key": "capitation-4:1",
+    "assigneeId": "E09",
+    "dueDate": "2027-01-29",
+    "title": "Rate Adjustments | 2–7 Days | Reading: 4 | Goal: Not configured",
+    "description": "Verify adjustment amounts for the next close.",
+    "done": false
+  },
+  {
+    "id": "demo-task-24",
+    "key": "capitation-5:1",
+    "assigneeId": "E09",
+    "dueDate": "2027-02-03",
+    "title": "Ready to Accrue | 2–7 Days | Reading: 10 | Goal: Not configured",
+    "description": "Review next month's accrual exceptions.",
+    "done": false
+  },
+  {
+    "id": "demo-task-25",
+    "key": "capitation-1:4",
+    "assigneeId": "E03",
+    "dueDate": "2027-01-04",
+    "title": "Overdue Capitation | Total | Reading: 24 | Goal: Not configured",
+    "description": "Review collection priorities with the revenue team.",
+    "done": false
+  },
+  {
+    "id": "demo-task-26",
+    "key": "capitation-2:1",
+    "assigneeId": "E03",
+    "dueDate": "2027-01-10",
+    "title": "Underpayments | 2–7 Days | Reading: 3 | Goal: Not configured",
+    "description": "Check the recovery plan for short payments.",
+    "done": false
+  },
+  {
+    "id": "demo-task-27",
+    "key": "claim-4:1",
+    "assigneeId": "E05",
+    "dueDate": "2026-12-24",
+    "title": "Approval Needed | 2–7 Days | Reading: 6 | Goal: Not configured",
+    "description": "Confirm receipt of supporting approval documents.",
+    "done": true
+  },
+  {
+    "id": "demo-task-28",
+    "key": "capitation-3:4",
+    "assigneeId": "E09",
+    "dueDate": "2026-12-25",
+    "title": "Unmatched Receipts | Total | Reading: 22 | Goal: Not configured",
+    "description": "Review the unmatched receipt report with the analyst.",
+    "done": true
+  }
+]

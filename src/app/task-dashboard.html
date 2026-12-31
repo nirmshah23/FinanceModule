@@ -1,0 +1,131 @@
+<section class="dept-card" aria-labelledby="tasks-heading">
+  <header class="dept-head">
+    <div class="dept-left">
+      <div class="dept-icon" aria-hidden="true">&#128203;</div>
+      <div>
+        <h2 class="dept-title" id="tasks-heading">Task</h2>
+        <div class="dept-sub">Due dates as of {{ reportingDate | date: 'mediumDate' }}</div>
+      </div>
+    </div>
+    <button
+      class="dept-stat"
+      [attr.aria-label]="'View ' + scoped().length + ' open tasks · ' + scopeLabel()"
+      (click)="show(panel, 'total', 'Total')"
+    >
+      <div class="dept-stat-num">{{ scoped().length }}</div>
+      <div class="dept-stat-lbl">Open Tasks</div>
+    </button>
+    <app-dashboard-actions
+      name="Open Tasks"
+      refreshLabel="Refresh saved tasks"
+      [refreshing]="refreshing()"
+      (share)="share.emit('Open Tasks · ' + scopeLabel() + ' · ' + scoped().length + ' open')"
+      (download)="download()"
+      (refresh)="refresh()"
+    />
+  </header>
+  <div class="filters">
+      <select
+        #flow
+        aria-label="Filter tasks by workflow"
+        [value]="workflow()"
+        (change)="workflow.set(flow.value)"
+      >
+        <option value="">All workflows</option>
+        @for (card of data.board().cards; track card.id) {
+          <option [value]="card.id">{{ card.name }}</option>
+        }
+      </select>
+      <select
+        #person
+        aria-label="Filter tasks by assignee"
+        [value]="assignee()"
+        (change)="assignee.set(person.value)"
+      >
+        <option value="">All assignees</option>
+        @for (employee of employees; track employee.id) {
+          <option [value]="employee.id">{{ employee.name }}</option>
+        }
+      </select>
+    </div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Task counts">
+    <table class="dt" aria-label="Open tasks by assignee and due date">
+      <thead>
+        <tr>
+          <th class="assignee" scope="col">Assignee</th>
+          @for (column of columns; track column) {
+            <th scope="col">{{ column }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id; let total = $last) {
+          <tr
+            [class.total]="total"
+            [class.sev-red]="!total && row.priority === 0"
+            [class.sev-amber]="!total && row.priority === 1"
+          >
+            <th scope="row" class="td-m">
+              <div class="m-name">{{ row.name }}</div>
+              @if (row.team) {
+                <div class="m-desc">{{ row.team }}</div>
+              }
+            </th>
+            @for (cell of row.cells; track cell.label; let i = $index; let last = $last) {
+              @let urgency = last ? row.priority : i;
+              <td class="td-v">
+                <button
+                  class="chip"
+                  [class.c-zero]="!cell.tasks.length"
+                  [class.c-red]="urgency === 0 && cell.tasks.length > 0"
+                  [class.c-amber]="urgency === 1 && cell.tasks.length > 0"
+                  [class.c-green]="urgency > 1 && cell.tasks.length > 0"
+                  [class.c-total]="last || total"
+                  [attr.aria-label]="
+                    row.name + ', ' + cell.label + ', ' + cell.tasks.length + ' open tasks'
+                  "
+                  (click)="show(panel, row.id, cell.label)"
+                >
+                  {{ cell.tasks.length }}
+                </button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+<ng-template #panel>
+  @if (detail(); as selected) {
+    <header class="drawer-head">
+      <div>
+        <div class="dept-sub">
+          Open tasks &middot; {{ selected.tasks.length }} &middot; {{ selected.label }}
+        </div>
+        <h2>{{ selected.name }}</h2>
+      </div>
+      <button matButton mat-dialog-close>Close &times;</button>
+    </header>
+    <mat-dialog-content>
+      @for (task of selected.tasks; track task.id) {
+        <article>
+          <div class="m-desc">
+            {{ task.workflowName }} &middot; {{ task.owner?.name }} &middot; Reports to
+            {{ task.owner?.manager }}
+          </div>
+          <button mat-dialog-close class="title" (click)="openTasks.emit(task)">
+            {{ task.title }}
+          </button>
+          <p>{{ task.description }}</p>
+          <footer>
+            <strong>Due {{ task.dueDate | date: 'mediumDate' }}</strong>
+            <button matButton="outlined" (click)="complete(task.id)">Mark as done</button>
+          </footer>
+        </article>
+      } @empty {
+        <p role="status">No open tasks for this selection.</p>
+      }
+    </mat-dialog-content>
+  }
+</ng-template>

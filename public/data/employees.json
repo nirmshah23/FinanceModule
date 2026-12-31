@@ -1,0 +1,65 @@
+[
+  {
+    "id": "E01",
+    "name": "Avery Morgan",
+    "title": "Director",
+    "team": "Finance",
+    "managerId": null
+  },
+  {
+    "id": "E02",
+    "name": "Jordan Lee",
+    "title": "Manager",
+    "team": "Claims Payments",
+    "managerId": "E01"
+  },
+  {
+    "id": "E03",
+    "name": "Priya Shah",
+    "title": "Manager",
+    "team": "Capitation Revenue",
+    "managerId": "E01"
+  },
+  {
+    "id": "E04",
+    "name": "Elena Ruiz",
+    "title": "Payment Analyst",
+    "team": "Claims Payments",
+    "managerId": "E02"
+  },
+  {
+    "id": "E05",
+    "name": "Marcus Reed",
+    "title": "Claims Specialist",
+    "team": "Claims Payments",
+    "managerId": "E02"
+  },
+  {
+    "id": "E06",
+    "name": "Nina Patel",
+    "title": "Payment Specialist",
+    "team": "Claims Payments",
+    "managerId": "E02"
+  },
+  {
+    "id": "E07",
+    "name": "Owen Park",
+    "title": "Revenue Analyst",
+    "team": "Capitation Revenue",
+    "managerId": "E03"
+  },
+  {
+    "id": "E08",
+    "name": "Maya Brooks",
+    "title": "Reconciliation Analyst",
+    "team": "Capitation Revenue",
+    "managerId": "E03"
+  },
+  {
+    "id": "E09",
+    "name": "Theo Chen",
+    "title": "Revenue Specialist",
+    "team": "Capitation Revenue",
+    "managerId": "E03"
+  }
+]

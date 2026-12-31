@@ -1,0 +1,41 @@
+﻿<h3>New task</h3>
+<form (submit)="create($event)">
+  <strong>{{ title() }}</strong>
+  <label
+    >Task description
+    <textarea rows="2" [formField]="fields.description"></textarea>
+  </label>
+  <div class="details">
+    <label>Due date<input type="date" [formField]="fields.dueDate" /></label>
+    <label
+      >Assign to
+      <select [formField]="fields.assigneeId">
+        <option value="" disabled>Select employee</option>
+        @for (person of employees; track person.id) {
+          <option [value]="person.id">{{ person.name }}</option>
+        }
+      </select>
+    </label>
+    <label>Reports To<input readonly [value]="owner()?.manager ?? ''" /></label>
+  </div>
+  <button matButton="filled" type="submit" [disabled]="!ready()">Add task</button>
+</form>
+<p role="status">{{ data.warning() || message() || 'Demo tasks are saved in this browser.' }}</p>
+<h3>Tasks ({{ tasks().length }})</h3>
+@for (task of tasks(); track task.id) {
+  <article>
+    <strong>{{ task.title }}</strong>
+    <p>{{ task.description }}</p>
+    <div>Assigned to {{ task.owner?.name }} &middot; Reports To {{ task.owner?.manager }}</div>
+    <footer>
+      Due {{ task.dueDate | date: 'mediumDate' }}
+      @if (task.done) {
+        <strong class="done">Done</strong>
+      } @else {
+        <button matButton="outlined" (click)="complete(task.id)">Mark as done</button>
+      }
+    </footer>
+  </article>
+} @empty {
+  <p>No tasks for this selection.</p>
+}

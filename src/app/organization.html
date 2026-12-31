@@ -1,0 +1,102 @@
+<main>
+  <header>
+    <div>
+      <h2>Organization chart</h2>
+      <p>Finance Management &middot; {{ total }} employees</p>
+    </div>
+    <div class="views" role="group" aria-label="Organization view">
+      <button matButton [attr.aria-pressed]="!directory()" (click)="directory.set(false)">
+        Chart
+      </button>
+      <button matButton [attr.aria-pressed]="directory()" (click)="directory.set(true)">
+        Employee list
+      </button>
+    </div>
+  </header>
+  @if (service.warning()) {
+    <p role="alert">{{ service.warning() }}</p>
+  }
+  @if (directory()) {
+    <label
+      >Search employees
+      <input
+        type="search"
+        placeholder="Name, role, team or manager"
+        #filter
+        [value]="search()"
+        (input)="search.set(filter.value)"
+      />
+    </label>
+    <div class="scroll" tabindex="0" role="region" aria-label="Employee list">
+      <table>
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Role</th>
+            <th>Reporting entity</th>
+            <th>Reports to</th>
+            <th>Assigned items</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (person of matches(); track person.id) {
+            <tr>
+              <th scope="row">{{ person.name }}</th>
+              <td>{{ person.title }}</td>
+              <td>{{ person.team }}</td>
+              <td>{{ person.manager }}</td>
+              <td>{{ counts().get(person.id) ?? 0 }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" role="status">No matching employees.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="chart">
+      <div class="lead">
+        <span class="badge" aria-hidden="true">{{ director.initials }}</span>
+        <div>
+          <strong>{{ director.name }}</strong
+          ><small>{{ director.title }}, {{ director.team }}</small>
+        </div>
+        <span>{{ counts().get(director.id) ?? 0 }} assigned</span>
+      </div>
+      <div class="branches">
+        @for (branch of branches; track branch.manager.id) {
+          @let manager = branch.manager;
+          <section>
+            <div class="lead">
+              <span class="badge" aria-hidden="true">{{ manager.initials }}</span>
+              <div>
+                <h3>{{ manager.team }}</h3>
+                <strong>{{ manager.name }}</strong
+                ><small>{{ manager.title }} &middot; Reports to {{ director.name }}</small>
+              </div>
+              <span>{{ counts().get(manager.id) ?? 0 }} assigned</span>
+            </div>
+            <ul [attr.aria-label]="'Direct reports of ' + manager.name">
+              @for (person of branch.reports; track person.id) {
+                <li>
+                  <span class="badge" aria-hidden="true">{{ person.initials }}</span>
+                  <div>
+                    <strong>{{ person.name }}</strong
+                    ><small>{{ person.title }}</small>
+                  </div>
+                  <span>{{ counts().get(person.id) ?? 0 }} assigned</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    </div>
+  }
+  <footer>
+    <strong>{{ counts().get('') ?? 0 }} unassigned items</strong> &middot; Choose Assigned to in
+    Edit or Bulk edit from any work list.
+  </footer>
+</main>

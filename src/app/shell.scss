@@ -1,0 +1,80 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.topbar {
+  flex: none;
+}
+.menu {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--dim);
+}
+.menu:hover,
+nav a:hover {
+  background: var(--surface2);
+}
+mat-sidenav-container {
+  flex: 1;
+  background: var(--bg);
+  color: var(--text);
+}
+mat-sidenav {
+  width: 234px;
+  background: white;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+}
+mat-sidenav-content {
+  container-type: inline-size;
+}
+nav {
+  padding: 16px 10px;
+}
+nav a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-decoration: none;
+  color: var(--dim);
+  padding: 9px 10px;
+  border-radius: 8px;
+  font: 600 13px var(--sans);
+}
+nav .active {
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+nav i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+nav h2 {
+  margin: 12px 0 4px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+nav h2,
+nav h2 a {
+  font: 800 12px var(--sans);
+  text-transform: uppercase;
+  color: var(--text);
+}
+@media (max-width: 740px) {
+  .topbar {
+    padding: 10px;
+    height: auto;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .live-dot,
+  .live-text,
+  .avatar {
+    display: none;
+  }
+}

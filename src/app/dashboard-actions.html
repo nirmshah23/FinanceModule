@@ -1,0 +1,27 @@
+<button class="dept-btn" title="Share (simulation)" [attr.aria-label]="'Share ' + name() + ' (simulation)'" (click)="share.emit()">
+  <svg viewBox="0 0 24 24">
+    <circle cx="18" cy="5" r="3" />
+    <circle cx="6" cy="12" r="3" />
+    <circle cx="18" cy="19" r="3" />
+    <path d="M9 11l6-4M9 13l6 4" />
+  </svg>
+</button>
+<button class="dept-btn" title="Export CSV for Excel" [attr.aria-label]="'Export CSV for ' + name()" (click)="download.emit()">
+  <svg viewBox="0 0 24 24">
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <path d="M8 8l4 4-4 4M12 16h4" />
+  </svg>
+</button>
+<button
+  class="dept-btn"
+  [title]="refreshLabel()"
+  [attr.aria-label]="refreshLabel() + ' · ' + name()"
+  [disabled]="refreshing()"
+  (click)="refresh.emit()"
+>
+  <svg viewBox="0 0 24 24">
+    <path
+      d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"
+    />
+  </svg>
+</button>

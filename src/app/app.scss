@@ -1,0 +1,237 @@
+.legend {
+  gap: 9px 12px;
+}
+.legend strong {
+  font: 700 12px var(--mono);
+  color: var(--blue);
+}
+.bad,
+.good {
+  font: 700 10px var(--mono);
+}
+.bad,
+.up-bad {
+  color: var(--red);
+}
+.good,
+.up-good {
+  color: var(--green);
+}
+.flat {
+  color: var(--muted);
+}
+.avatar,
+.dt thead th.th-spark {
+  cursor: default;
+}
+.dept-card {
+  min-width: 0;
+}
+.scroll {
+  overflow: auto;
+}
+.dt {
+  min-width: 560px;
+}
+.dt thead th {
+  letter-spacing: 0;
+  font-size: 10px;
+  padding-inline: 1px;
+}
+.dt thead th:first-child {
+  padding-left: 16px;
+}
+.sparkline-wrap {
+  padding-inline: 0;
+}
+footer,
+.panel-head,
+.tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+footer {
+  margin-top: 14px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.panel-head,
+.tabs {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.tabs {
+  justify-content: start;
+  padding: 8px 12px;
+  gap: 0;
+}
+.chosen {
+  background: var(--blue-bg);
+}
+small {
+  font: 600 12px var(--mono);
+  color: var(--blue);
+}
+h2:not(.dept-title) {
+  font-size: 18px;
+}
+label {
+  display: block;
+  margin: 16px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+input:not([type='checkbox']),
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid var(--border-h);
+  border-radius: 8px;
+  font: inherit;
+}
+:is(mat-dialog-content, .listing) table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+:is(mat-dialog-content, .listing) :is(td, th) {
+  white-space: nowrap;
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--border);
+}
+:is(mat-dialog-content, .listing) th {
+  background: var(--surface2);
+}
+.chart {
+  width: 100%;
+  background: repeating-linear-gradient(white 0 39px, var(--border) 40px);
+}
+@container (max-width: 1190px) {
+  .dept-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 680px) {
+  .main {
+    padding: 10px;
+  }
+  .legend {
+    gap: 6px 10px;
+  }
+  .legend-sep {
+    display: none;
+  }
+  .kpi {
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .kpi-label {
+    font-size: 10px;
+  }
+  .kpi-num {
+    font-size: 24px;
+  }
+  .dept-head {
+    padding: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .dept-sub {
+    font-size: 11px;
+  }
+  .dept-actions {
+    margin-left: auto;
+  }
+  .dt .td-m {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: white;
+    padding-left: 9px;
+  }
+  .dt thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+  }
+}
+
+a {
+  text-decoration: none;
+  color: var(--blue);
+}
+a:hover {
+  text-decoration: underline;
+}
+a.chip.c-zero {
+  cursor: pointer;
+}
+.listing {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  font-size: 14px;
+}
+.list-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.list-head > div,
+.list-head label {
+  margin: 0 auto 0 0;
+}
+.list-head label {
+  width: min(100%, 340px);
+}
+.listing table {
+  margin-top: 18px;
+}
+.listing td:first-child {
+  font-family: var(--mono);
+}
+.listing tr:hover {
+  background: var(--surface2);
+}
+
+.edit {
+  color: var(--blue);
+  font: 600 13px var(--sans);
+  margin-left: 6px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: #edf4ff;
+}
+.edit:hover {
+  text-decoration: underline;
+}
+
+.bulk-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  font-size: 13px;
+}
+table input[type='checkbox'] {
+  vertical-align: middle;
+  width: 17px;
+  height: 17px;
+  margin: 0 8px 0 0;
+  cursor: pointer;
+}
+tr:has(td input:checked) {
+  background: var(--blue-bg);
+}

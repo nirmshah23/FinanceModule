@@ -1,0 +1,227 @@
+main {
+  max-width: 1080px;
+  margin: auto;
+  padding: 28px;
+  font: 500 14px var(--sans);
+}
+header,
+.views,
+.lead,
+li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+h2,
+h3 {
+  margin: 0;
+}
+p,
+small,
+footer {
+  color: var(--dim);
+  margin: 5px 0;
+}
+.views,
+.lead,
+li,
+.scroll,
+input {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.views {
+  gap: 2px;
+  padding: 4px;
+}
+.views button {
+  border-radius: 8px;
+}
+[aria-pressed='true'] {
+  background: var(--blue-bg);
+}
+.chart {
+  --line: 2px solid #b5c4da;
+}
+.lead,
+li {
+  padding: 16px;
+  position: relative;
+}
+.chart > .lead {
+  max-width: 380px;
+  margin: auto;
+  background: #183760;
+  color: white;
+}
+.chart > .lead small,
+.chart > .lead span:last-child {
+  color: #dae8ff;
+}
+.badge {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--blue-bg);
+  color: var(--blue);
+  font-weight: 800;
+  flex: none;
+}
+section:last-child .badge {
+  background: #def6ef;
+  color: var(--green);
+}
+small {
+  display: block;
+  margin-bottom: 0;
+}
+span:last-child {
+  margin-left: auto;
+  font: 600 12px var(--sans);
+  color: var(--dim);
+  text-align: right;
+}
+h3 {
+  color: var(--blue);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+section:last-child h3 {
+  color: var(--green);
+}
+.branches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  position: relative;
+  padding-top: 40px;
+}
+.branches:before,
+section .lead:before,
+li:before,
+li:after {
+  content: '';
+  position: absolute;
+}
+.branches:before,
+section .lead:before {
+  height: 20px;
+  top: 0;
+  left: 50%;
+  border-left: var(--line);
+}
+section .lead:before {
+  top: -22px;
+  width: calc(50% + 17px);
+  border-top: var(--line);
+}
+section:last-child .lead:before {
+  left: auto;
+  right: 50%;
+  border-left: 0;
+  border-right: var(--line);
+}
+ul {
+  margin: 0;
+  padding: 0 0 0 36px;
+}
+li {
+  margin-top: 12px;
+}
+li:before {
+  left: -20px;
+  top: 50%;
+  width: 20px;
+  border-top: var(--line);
+}
+li:after {
+  left: -20px;
+  top: -14px;
+  bottom: -2px;
+  border-left: var(--line);
+}
+li:last-child:after {
+  bottom: 50%;
+}
+footer {
+  margin-top: 24px;
+  font-size: 13px;
+}
+input {
+  display: block;
+  padding: 12px;
+  margin: 8px 0 16px;
+  width: min(100%, 380px);
+  font: inherit;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+th,
+td {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+}
+thead {
+  background: var(--blue-bg);
+}
+tr > :last-child {
+  text-align: right;
+}
+@container (max-width: 780px) {
+  main {
+    padding: 16px;
+  }
+  .branches {
+    display: block;
+    padding: 0 0 0 14px;
+    border-left: var(--line);
+    margin-left: 10px;
+  }
+  section {
+    padding-top: 16px;
+  }
+  .branches:before {
+    display: none;
+  }
+  section .lead:before,
+  section:last-child .lead:before {
+    left: -16px;
+    top: 50%;
+    width: 16px;
+    height: 0;
+    border-inline: 0;
+  }
+  .chart > .lead {
+    max-width: none;
+  }
+  ul {
+    padding-left: 24px;
+  }
+  .lead,
+  li {
+    padding: 12px;
+    gap: 8px;
+  }
+  .badge {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+}

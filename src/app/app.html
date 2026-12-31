@@ -1,0 +1,491 @@
+﻿@let active = periods[period()];
+
+<main class="main">
+  @if (data.warning()) {
+    <p role="alert">{{ data.warning() }}</p>
+  }
+  @if (data.busy()) {
+    <p role="status">Loading demo data...</p>
+  } @else {
+    @if (listing(); as list) {
+      <section class="listing">
+        <a routerLink="/">&#8592; Workflow</a>
+        <div class="list-head">
+          <div>
+            @if (list.queue; as q) {
+              <small>{{ q.card.name }} &middot; {{ ages[list.index] }}</small>
+            }
+            <h2>{{ list.title }}</h2>
+          </div>
+          @if (list.queue; as q) {
+            <button matButton="outlined" (click)="open(panel, q.row, list.index, 'Goals')">
+              Goals
+            </button>
+            <button matButton="outlined" (click)="open(panel, q.row, list.index, 'Tasks')">
+              Tasks
+            </button>
+            @if (list.index === 4) {
+              <button matButton (click)="open(panel, q.row, 4, 'Aging Analysis')">
+                Aging Analysis
+              </button>
+              <button matButton (click)="open(panel, q.row, 4, 'Trend Analysis')">
+                Trend Analysis
+              </button>
+            } @else {
+              <a [routerLink]="['/items', q.row.queueId]">All ages</a>
+            }
+          }
+        </div>
+        <div class="list-head">
+          <label
+            >Find by {{ list.fields.identifier }}, Health Plan, assignee or {{ list.fields.name
+            }}<input #find type="search" [value]="search()" (input)="search.set(find.value)"
+          /></label>
+          <strong role="status">{{ matches().length }} of {{ list.items.length }} items</strong>
+        </div>
+        <div class="bulk-actions">
+          <button
+            matButton="outlined"
+            [disabled]="!listRows.ids().size"
+            (click)="bulkEdit(listRows)"
+          >
+            Bulk edit
+          </button>
+          <span role="status">{{ listRows.ids().size }} selected</span>
+          @if (listRows.ids().size) {
+            <button matButton (click)="listRows.clear()">Clear selection</button>
+          }
+        </div>
+        <div class="scroll" tabindex="0" role="region" [attr.aria-label]="list.title">
+          <table [attr.aria-label]="list.title">
+            <thead>
+              <tr>
+                <th>
+                  <input
+                    type="checkbox"
+                    aria-label="Select all matching entries"
+                    [disabled]="!listRows.rows().length"
+                    [checked]="listRows.all()"
+                    [indeterminate]="!!listRows.ids().size && !listRows.all()"
+                    (change)="listRows.toggleAll()"
+                  />
+                  {{ list.fields.identifier }}
+                </th>
+                <th>Health Plan</th>
+                <th>{{ list.fields.name }}</th>
+                <th>Assigned to</th>
+                <th>Queue</th>
+                <th>Days in queue</th>
+                <th>Payment Due Date</th>
+                @for (column of list.fields.columns; track column) {
+                  <th>{{ column }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of matches(); track item.id) {
+                <tr>
+                  <td>
+                    <input
+                      type="checkbox"
+                      [attr.aria-label]="'Select ' + item.id"
+                      [checked]="listRows.ids().has(item.id)"
+                      (change)="listRows.toggle(item.id)"
+                    />
+                    {{ item.id }}
+                    <button
+                      class="edit"
+                      type="button"
+                      [attr.aria-label]="'Edit ' + item.id"
+                      (click)="edit(item.id)"
+                    >
+                      Edit
+                    </button>
+                  </td>
+                  <td>{{ item.healthPlan }}</td>
+                  <td>{{ item.payee ?? item.member }}</td>
+                  <td>{{ item.assignee }}</td>
+                  <td>
+                    <a [routerLink]="['/items', item.queueId]">{{ item.queue }}</a>
+                  </td>
+                  <td>{{ item.days }}</td>
+                  <td>{{ item.dueDate }}</td>
+                  @for (column of list.fields.columns; track column) {
+                    <td>{{ item.payment[column] ?? '—' }}</td>
+                  }
+                </tr>
+              } @empty {
+                <tr>
+                  <td [attr.colspan]="7 + list.fields.columns.length">No matching items.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    } @else {
+      <div class="legend">
+        <span class="legend-label">SEVERITY:</span>
+        <span class="legend-item"><span class="legend-dot ld-r"></span>Critical</span>
+        <span class="legend-item"><span class="legend-dot ld-a"></span>Needs Attention</span>
+        <span class="legend-item"><span class="legend-dot ld-g"></span>On Track</span>
+        <div class="legend-sep"></div>
+        <span class="legend-label">TREND (per active period):</span>
+        <span class="bad">▲+N / ▼−N Worsened</span><span class="good">▲+N / ▼−N Improved</span
+        ><span class="legend-label">→ same</span>
+        <div class="legend-sep"></div>
+        <span class="legend-label">SPARKLINE:</span><span class="bad">↗ ↘ Worsened</span
+        ><span class="good">↗ ↘ Improved</span>
+        <div class="legend-sep"></div>
+        <strong aria-live="polite">Period: Today vs Last {{ active.name }}</strong>
+      </div>
+      <div class="kpi-row">
+        @for (k of board().kpis; track k.color) {
+          <a class="kpi {{ k.color }}" [routerLink]="['/items', k.color]">
+            <div class="kpi-label">{{ k.label }}</div>
+            <div class="kpi-num">{{ k.count }}</div>
+          </a>
+        }
+      </div>
+      <div class="dept-grid">
+        @for (card of board().cards; track card.name; let d = $index) {
+          <section class="dept-card" [style.--accent]="card.accent">
+            <div class="dept-head">
+              <div class="dept-left">
+                <div class="dept-icon" aria-hidden="true">{{ card.icon }}</div>
+                <div>
+                  <h2 class="dept-title">{{ card.name }}</h2>
+                  <div class="dept-sub">{{ card.subtitle }}</div>
+                </div>
+              </div>
+              <a
+                class="dept-stat"
+                [routerLink]="['/items', card.id]"
+                [attr.aria-label]="card.name + ' ' + card.total + ' ' + card.unit"
+              >
+                <div class="dept-stat-num">{{ card.total }}</div>
+                <div class="dept-stat-lbl">{{ card.unit }}</div>
+              </a>
+              <app-dashboard-actions
+                [name]="card.name"
+                (share)="share(sharing, card.name)"
+                (download)="download(card)"
+                (refresh)="refresh(d)"
+              />
+            </div>
+            <div class="scroll">
+              <table class="dt" [attr.aria-label]="card.name">
+                <colgroup>
+                  <col class="col-metric" />
+                  @for (age of ages; track age) {
+                    <col class="col-age" />
+                  }
+                  <col class="col-spark" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    @for (age of ages; track age) {
+                      <th>{{ age }}</th>
+                    }
+                    <th class="th-spark">Trend ↗</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of card.rows; track row.name) {
+                    <tr class="sev-{{ row.color }}">
+                      <td class="td-m">
+                        <div class="m-name">{{ row.name }}</div>
+                        <div class="m-desc">{{ row.description }}</div>
+                      </td>
+                      @for (cell of row.cells; track $index; let i = $index) {
+                        <td class="td-v">
+                          <div class="cell-wrap">
+                            <a
+                              class="chip c-{{ cell.value ? row.color : 'zero' }}"
+                              [class.c-total]="i === 4"
+                              [routerLink]="['/items', row.queueId]"
+                              [queryParams]="i === 4 ? null : { age: i }"
+                              [attr.aria-label]="row.name + ' ' + ages[i] + ', ' + cell.value"
+                              title="View items · Right-click for actions"
+                              (contextmenu)="
+                                open(panel, row, i, i === 4 ? 'Aging Analysis' : 'Goals', $event)
+                              "
+                            >
+                              {{ cell.value }}</a
+                            >
+                            <span class="mini-trend {{ cell.tone }}">{{ cell.text }}</span>
+                          </div>
+                        </td>
+                      }
+                      <td class="td-spark">
+                        <button
+                          class="sparkline-wrap {{ row.cells[4].tone }}"
+                          [attr.aria-label]="'Trend analysis for ' + row.name"
+                          (click)="open(panel, row, 4, 'Trend Analysis')"
+                        >
+                          <svg viewBox="0 0 46 28" width="46" height="28">
+                            <polygon
+                              [attr.points]="'2,27 ' + row.line + ' 44,27'"
+                              fill="currentColor"
+                              opacity=".1"
+                            />
+                            <polyline
+                              [attr.points]="row.line"
+                              stroke="currentColor"
+                              fill="none"
+                              stroke-width="1.7"
+                            />
+                            <circle
+                              cx="44"
+                              [attr.cy]="row.points[7][1]"
+                              r="2"
+                              fill="currentColor"
+                            /></svg
+                          ><span class="spark-label">vs {{ active.label }}</span>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+      </div>
+      <app-task-dashboard (share)="share(sharing, $event)" (openTasks)="open(panel, $event.row, $event.index, 'Tasks')" />
+    }
+    <footer>
+      <span>Simulated data · {{ date(0) }} vs {{ date(1) }}</span>
+      @if (!listing()) {
+        <span>Select a count to view items or a sparkline for trend analysis.</span>
+      }
+      <button matButton (click)="reset()">Reset demo data</button>
+    </footer>
+  }
+</main>
+<ng-template #sharing let-name>
+  <mat-dialog-content
+    ><h2>Share {{ name }}</h2>
+    <p>Simulation only. No email will be sent.</p>
+    <label>Recipient email<input #email (input)="(null)" type="email" required /></label
+    ><label>Note<textarea></textarea></label> <button matButton mat-dialog-close>Cancel</button
+    ><button
+      matButton="filled"
+      [disabled]="!email.validity.valid"
+      mat-dialog-close
+      (click)="notice('Share simulated · No email sent')"
+    >
+      Simulate share
+    </button></mat-dialog-content
+  >
+</ng-template>
+<ng-template #panel>
+  @if (selected(); as s) {
+    <div class="panel-head">
+      <div>
+        <small>FINANCE · {{ ages[s.index] }} · {{ records().length }} items</small>
+        <h2>{{ s.row.name }}</h2>
+      </div>
+      <button matButton mat-dialog-close>Close ×</button>
+    </div>
+    <div class="tabs">
+      @for (t of tabs; track t) {
+        @if (s.index === 4 || (t !== 'Aging Analysis' && t !== 'Trend Analysis')) {
+          <button
+            matButton
+            [class.chosen]="tab() === t"
+            [attr.aria-pressed]="tab() === t"
+            (click)="tab.set(t)"
+          >
+            {{ t }}
+          </button>
+        }
+      }
+    </div>
+    <mat-dialog-content>
+      @switch (tab()) {
+        @case ('Items') {
+          <label
+            >Find by {{ s.row.fields.identifier }}, Health Plan, assignee or {{ s.row.fields.name
+            }}<input type="search" [value]="query()" (input)="query.set($any($event.target).value)"
+          /></label>
+          <div class="bulk-actions">
+            <button
+              matButton="outlined"
+              [disabled]="!drawerRows.ids().size"
+              (click)="bulkEdit(drawerRows)"
+            >
+              Bulk edit
+            </button>
+            <span role="status">{{ drawerRows.ids().size }} selected</span>
+            @if (drawerRows.ids().size) {
+              <button matButton (click)="drawerRows.clear()">Clear selection</button>
+            }
+          </div>
+          <div class="scroll" tabindex="0" role="region" aria-label="Queue items">
+            <table>
+              <thead>
+                <tr>
+                  <th>
+                    <input
+                      type="checkbox"
+                      aria-label="Select all matching entries"
+                      [disabled]="!drawerRows.rows().length"
+                      [checked]="drawerRows.all()"
+                      [indeterminate]="!!drawerRows.ids().size && !drawerRows.all()"
+                      (change)="drawerRows.toggleAll()"
+                    />
+                    {{ s.row.fields.identifier }}
+                  </th>
+                  <th>Health Plan</th>
+                  <th>{{ s.row.fields.name }}</th>
+                  <th>Assigned to</th>
+                  <th>Days in queue</th>
+                  <th>Payment Due Date</th>
+                  @for (column of s.row.fields.columns; track column) {
+                    <th>{{ column }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of filtered(); track item.id) {
+                  <tr>
+                    <td>
+                      <input
+                        type="checkbox"
+                        [attr.aria-label]="'Select ' + item.id"
+                        [checked]="drawerRows.ids().has(item.id)"
+                        (change)="drawerRows.toggle(item.id)"
+                      />
+                      {{ item.id }}
+                      <button
+                        class="edit"
+                        type="button"
+                        [attr.aria-label]="'Edit ' + item.id"
+                        (click)="edit(item.id)"
+                      >
+                        Edit
+                      </button>
+                    </td>
+                    <td>{{ item.healthPlan }}</td>
+                    <td>{{ item.payee ?? item.member }}</td>
+                    <td>{{ item.assignee }}</td>
+                    <td>{{ item.days }}</td>
+                    <td>{{ item.dueDate }}</td>
+                    @for (column of s.row.fields.columns; track column) {
+                      <td>{{ item.payment[column] ?? '—' }}</td>
+                    }
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td [attr.colspan]="6 + s.row.fields.columns.length">No matching items.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @case ('Aging Analysis') {
+          <h3>Days in queue by health plan</h3>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Health Plan</th>
+                  @for (a of ages; track a) {
+                    <th>{{ a }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (plan of breakdown(); track plan.healthPlan) {
+                  <tr>
+                    <td>{{ plan.healthPlan }}</td>
+                    @for (n of plan.counts; track $index) {
+                      <td>{{ n }}</td>
+                    }
+                  </tr>
+                }
+                <tr>
+                  <th>Total</th>
+                  @for (c of s.row.cells; track $index) {
+                    <th>{{ c.value }}</th>
+                  }
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        }
+        @case ('Trend Analysis') {
+          <h3>Today vs last {{ active.name }} · {{ s.row.cells[4].text }}</h3>
+          <svg class="chart {{ s.row.cells[4].tone }}" viewBox="0 0 460 260">
+            <polyline
+              [attr.points]="s.row.line"
+              transform="scale(10)"
+              fill="none"
+              stroke="currentColor"
+              stroke-width=".35"
+            />
+            @for (pt of s.row.points; track $index) {
+              <circle [attr.cx]="pt[0] * 10" [attr.cy]="pt[1] * 10" r="5" fill="currentColor" />
+              <text [attr.x]="pt[0] * 10" [attr.y]="pt[1] * 10 - 10" text-anchor="middle">
+                {{ s.row.history[$index][4] }}
+              </text>
+            }
+          </svg>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Snapshot</th>
+                  @for (a of ages; track a) {
+                    <th>{{ a }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (h of s.row.history; track $index) {
+                  <tr>
+                    <td>{{ date(7 - $index) }}</td>
+                    @for (n of h; track $index) {
+                      <td>{{ n }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @case ('Tasks') {
+          <app-queue-tasks [queueId]="s.row.queueId" [index]="s.index" />
+        }
+        @case ('Goals') {
+          <h3>Queue goal</h3>
+          <mat-radio-group
+            #direction="matRadioGroup"
+            aria-label="Goal direction"
+            [value]="goalDirection()"
+          >
+            <mat-radio-button value="higher">Higher is better</mat-radio-button>
+            <mat-radio-button value="lower">Lower is better</mat-radio-button>
+          </mat-radio-group>
+          <label>
+            Target item count
+            <input #goal type="number" required min="0" [value]="plan.goal ?? ''" />
+          </label>
+          <button matButton="filled" (click)="saveGoal(goal, direction.value)">Save goal</button>
+          @if (plan.goal !== undefined) {
+            <button matButton (click)="removeGoal(goal, direction)">Remove goal</button>
+            <p role="status">
+              Saved goal of {{ goalDirection() === 'higher' ? 'at least' : 'at most' }}
+              {{ plan.goal }} &middot; {{ records().length }} currently &middot;
+              <strong>{{ targetMet() ? 'Met' : 'Needs attention' }}</strong>
+            </p>
+          }
+          <p>{{ data.warning() || 'Goals are saved in this browser.' }}</p>
+        }
+      }
+    </mat-dialog-content>
+  }
+</ng-template>

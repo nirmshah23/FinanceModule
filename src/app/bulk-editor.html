@@ -1,0 +1,132 @@
+<h2 mat-dialog-title>Bulk edit</h2>
+<form ngNativeValidate (ngSubmit)="save()">
+  <mat-dialog-content>
+    <p>
+      <strong>{{ items.length }} selected</strong> &middot;
+      {{ workflow?.name ?? 'Claims and capitation revenue' }}
+    </p>
+    <p>
+      Only checked fields will change. Each new value applies to all selected entries.
+      @if (!workflow) {
+        Select a single workflow to edit more fields.
+      }
+    </p>
+    <div class="fields">
+      @for (field of fields; track field.key) {
+        <div>
+          <label class="flag"
+            ><input type="checkbox" [name]="'change-' + field.key" [(ngModel)]="field.enabled" />{{
+              field.label
+            }}</label
+          >
+          @if (field.enabled) {
+            @switch (field.kind) {
+              @case ('employee') {
+                <select
+                  required
+                  [name]="field.key"
+                  [attr.aria-label]="field.label"
+                  [(ngModel)]="field.value"
+                >
+                  <option [ngValue]="undefined" disabled>Choose employee</option>
+                  <option value="unassigned">Unassigned</option>
+                  @for (person of employees; track person.id) {
+                    <option [value]="person.id">
+                      {{ person.name }} &middot; {{ person.team }}
+                    </option>
+                  }
+                </select>
+              }
+              @case ('plan') {
+                <select
+                  required
+                  [name]="field.key"
+                  [attr.aria-label]="field.label"
+                  [(ngModel)]="field.value"
+                >
+                  <option [ngValue]="undefined" disabled>Choose plan</option>
+                  @for (plan of plans; track plan) {
+                    <option [value]="plan">{{ plan }}</option>
+                  }
+                </select>
+              }
+              @case ('queue') {
+                <select
+                  required
+                  [name]="field.key"
+                  [attr.aria-label]="field.label"
+                  [(ngModel)]="field.value"
+                >
+                  <option [ngValue]="undefined" disabled>Choose queue</option>
+                  @for (row of workflow?.rows; track row.queueId) {
+                    <option [value]="row.queueId">{{ row.name }}</option>
+                  }
+                </select>
+              }
+              @case ('flag') {
+                <select
+                  required
+                  [name]="field.key"
+                  [attr.aria-label]="field.label"
+                  [(ngModel)]="field.value"
+                >
+                  <option [ngValue]="undefined" disabled>Choose value</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              }
+              @case ('days') {
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  [name]="field.key"
+                  [attr.aria-label]="field.label"
+                  [(ngModel)]="field.value"
+                />
+              }
+              @case ('date') {
+                <input
+                  type="date"
+                  required
+                  [name]="field.key"
+                  [attr.aria-label]="field.label"
+                  [(ngModel)]="field.value"
+                />
+              }
+              @case ('optionalDate') {
+                <input
+                  type="date"
+                  [name]="field.key"
+                  [attr.aria-label]="field.label"
+                  [(ngModel)]="field.value"
+                />
+                <small>Leave blank to clear this date.</small>
+              }
+              @default {
+                <input
+                  required
+                  [attr.inputmode]="field.kind === 'money' ? 'decimal' : 'text'"
+                  [name]="field.key"
+                  [attr.aria-label]="field.label"
+                  [(ngModel)]="field.value"
+                />
+              }
+            }
+          }
+        </div>
+      }
+    </div>
+    <small>{{ service.warning() || 'Demo only. Changes stay in this browser.' }}</small>
+    @if (error()) {
+      <div role="alert">{{ error() }}</div>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button type="button" matButton mat-dialog-close [disabled]="saving()">Cancel</button>
+    <button type="submit" matButton="filled" [disabled]="saving()">
+      Apply to {{ items.length }} {{ items.length === 1 ? 'entry' : 'entries' }}
+    </button>
+  </mat-dialog-actions>
+</form>

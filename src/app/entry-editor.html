@@ -1,0 +1,104 @@
+<h2 mat-dialog-title>Edit {{ item.payee !== undefined ? 'claim' : 'capitation revenue' }}</h2>
+<form ngNativeValidate (ngSubmit)="save()">
+  <mat-dialog-content>
+    <p>
+      {{ workflow.fields.identifier }} <strong>{{ item.id }}</strong>
+    </p>
+    <div class="fields">
+      <label
+        >Assigned to<select
+          name="assigneeId"
+          [ngModel]="item.assigneeId ?? null"
+          (ngModelChange)="item.assigneeId = $event"
+        >
+          <option [ngValue]="null">Unassigned</option>
+          @for (person of employees; track person.id) {
+            <option [value]="person.id">{{ person.name }} &middot; {{ person.team }}</option>
+          }
+        </select></label
+      >
+      @if (item.payee !== undefined) {
+        <label>Payee<input name="payee" required [(ngModel)]="item.payee" /></label>
+      } @else {
+        <label>Member<input name="member" required [(ngModel)]="item.member" /></label>
+      }
+      <label
+        >Health Plan<select name="healthPlan" [(ngModel)]="item.healthPlan">
+          @for (plan of plans; track plan) {
+            <option [value]="plan">{{ plan }}</option>
+          }
+        </select></label
+      >
+      <label
+        >Queue<select name="queueId" [(ngModel)]="item.queueId">
+          @for (row of workflow.rows; track row.queueId) {
+            <option [value]="row.queueId">{{ row.name }}</option>
+          }
+        </select></label
+      >
+      <label
+        >Days in queue<input
+          name="days"
+          type="number"
+          min="0"
+          step="1"
+          required
+          [(ngModel)]="item.days"
+      /></label>
+      <label
+        >Payment Due Date<input
+          name="paymentDueDate"
+          type="date"
+          required
+          [(ngModel)]="item.paymentDueDate"
+      /></label>
+      @if (item.payee !== undefined) {
+        <label
+          >Payment Date<input name="paymentDate" type="date" [(ngModel)]="item.paymentDate"
+        /></label>
+        <label
+          >Fund Transfer Date<input
+            name="fundTransferDate"
+            type="date"
+            [(ngModel)]="item.fundTransferDate"
+        /></label>
+        <label class="flag"
+          ><input
+            type="checkbox"
+            name="remittanceSent"
+            [(ngModel)]="item.remittanceSent"
+          />Remittance Sent</label
+        >
+      } @else {
+        <label
+          >Payment Due (USD)<input name="due" inputmode="decimal" required [(ngModel)]="due"
+        /></label>
+        <label
+          >Payment Received (USD)<input
+            name="received"
+            inputmode="decimal"
+            required
+            [(ngModel)]="received"
+        /></label>
+        <label class="flag"
+          ><input type="checkbox" name="isAdjustment" [(ngModel)]="item.isAdjustment" />Is
+          Adjustment</label
+        >
+        <label class="flag"
+          ><input type="checkbox" name="validated" [(ngModel)]="item.validated" />Validated</label
+        >
+        <label class="flag"
+          ><input type="checkbox" name="posted" [(ngModel)]="item.posted" />Posted</label
+        >
+      }
+    </div>
+    <small>{{ service.warning() || 'Demo only. Changes stay in this browser.' }}</small>
+    @if (error()) {
+      <div role="alert">{{ error() }}</div>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button type="button" matButton mat-dialog-close [disabled]="saving()">Cancel</button>
+    <button type="submit" matButton="filled" [disabled]="saving()">Save changes</button>
+  </mat-dialog-actions>
+</form>
