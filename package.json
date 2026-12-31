@@ -6,7 +6,9 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "pretest": "npm run test:layout",
+    "test": "ng test",
+    "test:layout": "playwright test"
   },
   "private": true,
   "packageManager": "npm@10.9.3",
@@ -29,6 +31,7 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
+    "@playwright/test": "^1.66.1",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",

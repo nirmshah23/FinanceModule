@@ -1,4 +1,3 @@
-import { employees } from './employees';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
@@ -19,7 +18,7 @@ type Revenue = Extract<WorkItem, { member: string }>;
 type Field = {
   key: Exclude<keyof Claim | keyof Revenue, 'id'>;
   label: string;
-  kind: 'text' | 'date' | 'optionalDate' | 'money' | 'days' | 'flag' | 'plan' | 'queue' | 'employee';
+  kind: 'text' | 'date' | 'optionalDate' | 'money' | 'days' | 'flag' | 'plan' | 'queue';
   enabled?: boolean;
   value?: string;
 };
@@ -44,7 +43,6 @@ export class BulkEditor {
   readonly claims = this.items.every((item) => item.payee !== undefined);
   readonly revenue = this.items.every((item) => item.member !== undefined);
   readonly workflow = this.claims ? definitions[0] : this.revenue ? definitions[1] : null;
-  readonly employees = employees;
   readonly plans = healthPlans;
   readonly error = signal('');
   readonly saving = signal(false);
@@ -53,11 +51,10 @@ export class BulkEditor {
   private buildFields() {
     const fields: Field[] = [
       { key: 'healthPlan', label: 'Health Plan', kind: 'plan' },
-      { key: 'days', label: 'Days in queue', kind: 'days' },
+      { key: 'days', label: 'Days in category', kind: 'days' },
       { key: 'paymentDueDate', label: 'Payment Due Date', kind: 'date' },
-      { key: 'assigneeId', label: 'Assigned to', kind: 'employee' },
     ];
-    if (this.workflow) fields.push({ key: 'queueId', label: 'Queue', kind: 'queue' });
+    if (this.workflow) fields.push({ key: 'queueId', label: 'Category', kind: 'queue' });
     if (this.claims)
       fields.push(
         { key: 'payee', label: 'Payee', kind: 'text' },
@@ -89,9 +86,6 @@ export class BulkEditor {
       if (field.kind === 'money' && !Number.isSafeInteger(cents(value)))
         return this.error.set('Enter nonnegative USD amounts with up to two decimal places.');
       switch (field.kind) {
-        case 'employee':
-          changes.set(field.key, value === 'unassigned' ? null : value);
-          break;
         case 'money':
           changes.set(field.key, cents(value));
           break;

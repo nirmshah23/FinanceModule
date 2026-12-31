@@ -2,9 +2,6 @@ import roster from '../../public/data/employees.json';
 import { Employee } from './core/models/employee';
 
 export const employeeById = new Map<string, Employee>(roster.map((person) => [person.id, person]));
-export function assigneeName(id?: string | null) {
-  return id ? (employeeById.get(id)?.name ?? 'Unknown employee') : 'Unassigned';
-}
 
 export const employees = roster
   .map((person) => ({

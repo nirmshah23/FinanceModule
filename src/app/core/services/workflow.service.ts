@@ -33,11 +33,11 @@ export class WorkflowService {
   reset() {
     return this.load(true);
   }
-  readonly assignmentCounts = computed(() => {
+  readonly openTaskCounts = computed(() => {
     const counts = new Map<string, number>();
-    for (const { assigneeId } of this.state().items) {
-      const key = assigneeId ?? '';
-      counts.set(key, (counts.get(key) ?? 0) + 1);
+    for (const { assigneeId, done } of this.state().tasks) {
+      if (done) continue;
+      counts.set(assigneeId, (counts.get(assigneeId) ?? 0) + 1);
     }
     return counts;
   });

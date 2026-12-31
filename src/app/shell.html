@@ -55,48 +55,24 @@
         ariaCurrentWhenActive="page"
         (click)="compact() && nav.close()"
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-          <path d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0zM9 9h7v7H9z" />
-        </svg>
-        Workflow</a
-      >
+        Workflow
+      </a>
       <a
         routerLink="/organization"
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
         (click)="compact() && nav.close()"
       >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          stroke="currentColor"
-          fill="none"
-          stroke-width="1.5"
-          aria-hidden="true"
-        >
-          <path d="M6 1h4v4H6zM8 5v3M3 11V8h10v3M1 11h4v4H1zM11 11h4v4h-4z" /></svg
-        >Organization chart
+        Organization chart
       </a>
       @for (card of board().cards; track card.id) {
-        <h2>
-          <a
-            [routerLink]="['/items', card.id]"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            (click)="compact() && nav.close()"
-            >{{ card.name }}</a
-          >
-        </h2>
-        @for (row of card.rows; track row.queueId) {
-          <a
-            [routerLink]="['/items', row.queueId]"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            (click)="compact() && nav.close()"
-            ><i [style.background]="'var(--' + row.color + ')'"></i>{{ row.name }}</a
-          >
-        }
+        <a
+          [routerLink]="['/items', card.id]"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          (click)="compact() && nav.close()"
+          >{{ card.name }}</a
+        >
       }
     </nav>
   </mat-sidenav>

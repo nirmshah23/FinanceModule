@@ -10,7 +10,7 @@ import { employees } from './employees';
 })
 export class Organization {
   readonly service = inject(WorkflowService);
-  readonly counts = this.service.assignmentCounts;
+  readonly counts = this.service.openTaskCounts;
   readonly total = employees.length;
   readonly director = employees.find((person) => !person.managerId)!;
   readonly branches = employees

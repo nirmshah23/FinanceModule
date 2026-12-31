@@ -49,22 +49,6 @@ nav .active {
   background: var(--blue-bg);
   color: var(--blue);
 }
-nav i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-nav h2 {
-  margin: 12px 0 4px;
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
-}
-nav h2,
-nav h2 a {
-  font: 800 12px var(--sans);
-  text-transform: uppercase;
-  color: var(--text);
-}
 @media (max-width: 740px) {
   .topbar {
     padding: 10px;

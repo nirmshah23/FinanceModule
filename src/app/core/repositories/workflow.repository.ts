@@ -55,6 +55,11 @@ export class WorkflowRepository {
       });
     });
     this.db.version(3).stores({ tasks: 'id' });
+    this.db.version(4).upgrade((tx) =>
+      tx.table('items').toCollection().modify((item) => {
+        delete item.assigneeId;
+      }),
+    );
   }
   private get tasks() {
     return this.db.table<QueueTask, string>('tasks');

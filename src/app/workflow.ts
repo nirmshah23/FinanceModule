@@ -1,4 +1,3 @@
-import { employeeById, assigneeName } from './employees';
 import { GoalDirection, WorkItem } from './core/models/workflow';
 import historySeed from '../../public/data/history.json';
 export const reportingDate = '2026-12-30';
@@ -147,7 +146,6 @@ export function validItem(item: WorkItem) {
   const workflow = definitions[item.payee !== undefined ? 0 : 1];
   return (
     !!item.id &&
-    (item.assigneeId == null || employeeById.has(item.assigneeId)) &&
     workflow.rows.some((row) => row.queueId === item.queueId) &&
     healthPlans.includes(item.healthPlan) &&
     !!(item.payee ?? item.member)?.trim() &&
@@ -159,8 +157,8 @@ export function validItem(item: WorkItem) {
 
 export function matchesSearch(term: string) {
   const query = term.trim().toLowerCase();
-  return (item: WorkItem) =>
-    [item.id, item.healthPlan, item.payee ?? item.member, assigneeName(item.assigneeId)].some(
+  return (item: WorkItem & { category: string }) =>
+    [item.category, item.id, item.healthPlan, item.payee ?? item.member].some(
       (value) => value.toLowerCase().includes(query),
     );
 }
@@ -172,7 +170,7 @@ export function snapshot(period: number, items: WorkItem[]) {
         .filter((item) => item.queueId === q.queueId)
         .map((item) => ({
           ...item,
-          assignee: assigneeName(item.assigneeId),
+          category: q.name,
           dueDate: displayDate(item.paymentDueDate),
           payment: paymentCells(item),
           bucket: item.days <= 1 ? 0 : item.days <= 7 ? 1 : item.days <= 30 ? 2 : 3,
@@ -221,9 +219,7 @@ export function workList(board: ReturnType<typeof snapshot>, id: string, age: st
   const items = queues
     .filter((q) => q.card === workflow || q.row.color === severity?.color || q === queue)
     .flatMap(({ row }) =>
-      row.records
-        .filter((item) => index === 4 || item.bucket === index)
-        .map((item) => ({ ...item, queue: row.name })),
+      row.records.filter((item) => index === 4 || item.bucket === index),
     );
   return {
     fields: (queue?.card ?? workflow)?.fields ?? {

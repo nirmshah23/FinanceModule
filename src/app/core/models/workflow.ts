@@ -1,5 +1,4 @@
 ﻿export type WorkItem = {
-  assigneeId?: string | null;
   id: string;
   queueId: string;
   days: number;

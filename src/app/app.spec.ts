@@ -80,7 +80,12 @@ describe('Finance workflows', () => {
       await fixture.whenStable();
       expect(page.querySelector('.listing tbody')?.textContent).toContain(name);
     };
-    expect(page.querySelector('nav a')?.textContent?.trim()).toBe('Workflow');
+    expect(Array.from(page.querySelectorAll('nav a'), (link) => link.textContent?.trim())).toEqual([
+      'Workflow',
+      'Organization chart',
+      'Claims Payments',
+      'Capitation Revenue',
+    ]);
     await click('.chip');
     expect(page.querySelector('.listing a')?.textContent).toContain('Workflow');
     expect(headers().slice(0, 3)).toEqual(['Claim Number', 'Health Plan', 'Payee']);
@@ -107,13 +112,14 @@ describe('Finance workflows', () => {
       'Validated',
       'Posted',
     ]);
-    expect(page.querySelector('.listing tbody td:nth-child(8)')?.textContent).toMatch(
+    expect(page.querySelector('.listing tbody td:nth-child(7)')?.textContent).toMatch(
       /^\$[0-9,]+\.\d{2}$/,
     );
-    expect(page.querySelector('.listing tbody td:nth-child(9)')?.textContent).toBe('$0.00');
+    expect(page.querySelector('.listing tbody td:nth-child(8)')?.textContent).toBe('$0.00');
     await findName();
     expect(page.querySelectorAll('.listing tbody tr')).toHaveLength(1);
-    await click('nav a[href*="claim-1"]');
+    await click('nav a');
+    await click('a[href$="/claim-1"]');
     expect(headers().slice(-4)).toEqual([
       'Payment Due Date',
       'Payment Date',
@@ -290,21 +296,14 @@ it('saves a batch together and rolls back missing or invalid entries', async () 
   await service.reset();
 });
 
-it('tracks assignments across both workflows and rejects unknown employees', async () => {
+it('counts open tasks for each employee in the organization chart', async () => {
   const service = TestBed.inject(WorkflowService);
   await service.ready;
   await service.reset();
-  const items = service.board().cards.map((card) => service.item(card.rows[0].records[0].id)!);
-  await expect(service.update({ ...items[0], assigneeId: 'missing' })).rejects.toThrow();
-  await service.updateMany(items.map((item) => ({ ...item, assigneeId: 'E04' })));
-  expect(service.assignmentCounts().get('E04')).toBe(2);
-  expect(service.assignmentCounts().get('')).toBe(260);
-  const saved = await TestBed.inject(WorkflowRepository).load();
-  expect(saved.items.filter((item) => item.assigneeId === 'E04')).toHaveLength(2);
-  await service.update({ ...items[0], assigneeId: null });
-  expect(service.assignmentCounts().get('E04')).toBe(1);
-  await service.reset();
-  expect(service.assignmentCounts().get('')).toBe(262);
+  for (const task of seedTasks) {
+    const open = seedTasks.filter((entry) => entry.assigneeId === task.assigneeId && !entry.done);
+    expect(service.openTaskCounts().get(task.assigneeId) ?? 0).toBe(open.length);
+  }
 });
 
 it('keeps task titles and completion scoped to the original queue and age', async () => {

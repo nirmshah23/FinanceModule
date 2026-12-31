@@ -35,7 +35,7 @@
             <th>Role</th>
             <th>Reporting entity</th>
             <th>Reports to</th>
-            <th>Assigned items</th>
+            <th>Open tasks</th>
           </tr>
         </thead>
         <tbody>
@@ -63,7 +63,7 @@
           <strong>{{ director.name }}</strong
           ><small>{{ director.title }}, {{ director.team }}</small>
         </div>
-        <span>{{ counts().get(director.id) ?? 0 }} assigned</span>
+        <span>{{ counts().get(director.id) ?? 0 }} open tasks</span>
       </div>
       <div class="branches">
         @for (branch of branches; track branch.manager.id) {
@@ -76,7 +76,7 @@
                 <strong>{{ manager.name }}</strong
                 ><small>{{ manager.title }} &middot; Reports to {{ director.name }}</small>
               </div>
-              <span>{{ counts().get(manager.id) ?? 0 }} assigned</span>
+              <span>{{ counts().get(manager.id) ?? 0 }} open tasks</span>
             </div>
             <ul [attr.aria-label]="'Direct reports of ' + manager.name">
               @for (person of branch.reports; track person.id) {
@@ -86,7 +86,7 @@
                     <strong>{{ person.name }}</strong
                     ><small>{{ person.title }}</small>
                   </div>
-                  <span>{{ counts().get(person.id) ?? 0 }} assigned</span>
+                  <span>{{ counts().get(person.id) ?? 0 }} open tasks</span>
                 </li>
               }
             </ul>
@@ -95,8 +95,4 @@
       </div>
     </div>
   }
-  <footer>
-    <strong>{{ counts().get('') ?? 0 }} unassigned items</strong> &middot; Choose Assigned to in
-    Edit or Bulk edit from any work list.
-  </footer>
 </main>

@@ -1,4 +1,4 @@
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { WorkflowService } from './core/services/workflow.service';
 import { Component, computed, linkedSignal, inject, signal, TemplateRef } from '@angular/core';
@@ -75,6 +75,7 @@ export class App {
   readonly data = inject(WorkflowService);
   readonly period = this.data.period;
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   readonly params = toSignal(this.route.paramMap, { requireSync: true });
   readonly filters = toSignal(this.route.queryParamMap, { requireSync: true });
   readonly search = linkedSignal(() => {
@@ -90,6 +91,16 @@ export class App {
   readonly matches = computed(
     () => this.listing()?.items.filter(matchesSearch(this.search())) ?? [],
   );
+  clearSearch() {
+    this.search.set('');
+    if (this.listing()?.index !== 4 && this.filters().has('age')) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { age: null },
+        queryParamsHandling: 'merge',
+      });
+    }
+  }
   readonly board = this.data.board;
   private selection = signal<{ queueId: string; index: number } | null>(null);
   readonly selected = computed(() => {

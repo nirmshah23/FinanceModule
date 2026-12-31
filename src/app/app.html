@@ -31,16 +31,15 @@
               <button matButton (click)="open(panel, q.row, 4, 'Trend Analysis')">
                 Trend Analysis
               </button>
-            } @else {
-              <a [routerLink]="['/items', q.row.queueId]">All ages</a>
             }
           }
         </div>
-        <div class="list-head">
-          <label
-            >Find by {{ list.fields.identifier }}, Health Plan, assignee or {{ list.fields.name
-            }}<input #find type="search" [value]="search()" (input)="search.set(find.value)"
-          /></label>
+        <label class="search-label" for="listing-search">
+          Find by {{ list.fields.identifier }}, Health Plan, {{ list.fields.name }} or Category
+        </label>
+        <div class="list-head search-controls">
+          <input id="listing-search" #find type="search" [value]="search()" (input)="search.set(find.value)" />
+          <button matButton="outlined" (click)="clearSearch(); find.focus()">Clear search</button>
           <strong role="status">{{ matches().length }} of {{ list.items.length }} items</strong>
         </div>
         <div class="bulk-actions">
@@ -73,9 +72,8 @@
                 </th>
                 <th>Health Plan</th>
                 <th>{{ list.fields.name }}</th>
-                <th>Assigned to</th>
-                <th>Queue</th>
-                <th>Days in queue</th>
+                <th>Category</th>
+                <th>Days in category</th>
                 <th>Payment Due Date</th>
                 @for (column of list.fields.columns; track column) {
                   <th>{{ column }}</th>
@@ -104,10 +102,7 @@
                   </td>
                   <td>{{ item.healthPlan }}</td>
                   <td>{{ item.payee ?? item.member }}</td>
-                  <td>{{ item.assignee }}</td>
-                  <td>
-                    <a [routerLink]="['/items', item.queueId]">{{ item.queue }}</a>
-                  </td>
+                  <td>{{ item.category }}</td>
                   <td>{{ item.days }}</td>
                   <td>{{ item.dueDate }}</td>
                   @for (column of list.fields.columns; track column) {
@@ -116,7 +111,7 @@
                 </tr>
               } @empty {
                 <tr>
-                  <td [attr.colspan]="7 + list.fields.columns.length">No matching items.</td>
+                  <td [attr.colspan]="6 + list.fields.columns.length">No matching items.</td>
                 </tr>
               }
             </tbody>
@@ -307,8 +302,7 @@
       @switch (tab()) {
         @case ('Items') {
           <label
-            >Find by {{ s.row.fields.identifier }}, Health Plan, assignee or {{ s.row.fields.name
-            }}<input type="search" [value]="query()" (input)="query.set($any($event.target).value)"
+            >Find by {{ s.row.fields.identifier }}, Health Plan, {{ s.row.fields.name }} or Category<input type="search" [value]="query()" (input)="query.set($any($event.target).value)"
           /></label>
           <div class="bulk-actions">
             <button
@@ -323,7 +317,7 @@
               <button matButton (click)="drawerRows.clear()">Clear selection</button>
             }
           </div>
-          <div class="scroll" tabindex="0" role="region" aria-label="Queue items">
+          <div class="scroll" tabindex="0" role="region" aria-label="Category items">
             <table>
               <thead>
                 <tr>
@@ -340,8 +334,7 @@
                   </th>
                   <th>Health Plan</th>
                   <th>{{ s.row.fields.name }}</th>
-                  <th>Assigned to</th>
-                  <th>Days in queue</th>
+                  <th>Days in category</th>
                   <th>Payment Due Date</th>
                   @for (column of s.row.fields.columns; track column) {
                     <th>{{ column }}</th>
@@ -370,7 +363,6 @@
                     </td>
                     <td>{{ item.healthPlan }}</td>
                     <td>{{ item.payee ?? item.member }}</td>
-                    <td>{{ item.assignee }}</td>
                     <td>{{ item.days }}</td>
                     <td>{{ item.dueDate }}</td>
                     @for (column of s.row.fields.columns; track column) {
@@ -379,7 +371,7 @@
                   </tr>
                 } @empty {
                   <tr>
-                    <td [attr.colspan]="6 + s.row.fields.columns.length">No matching items.</td>
+                    <td [attr.colspan]="5 + s.row.fields.columns.length">No matching items.</td>
                   </tr>
                 }
               </tbody>
@@ -387,7 +379,7 @@
           </div>
         }
         @case ('Aging Analysis') {
-          <h3>Days in queue by health plan</h3>
+          <h3>Days in category by health plan</h3>
           <div class="scroll">
             <table>
               <thead>
@@ -461,7 +453,7 @@
           <app-queue-tasks [queueId]="s.row.queueId" [index]="s.index" />
         }
         @case ('Goals') {
-          <h3>Queue goal</h3>
+          <h3>Category goal</h3>
           <mat-radio-group
             #direction="matRadioGroup"
             aria-label="Goal direction"

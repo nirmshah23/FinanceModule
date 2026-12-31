@@ -21,22 +21,6 @@
           >
           @if (field.enabled) {
             @switch (field.kind) {
-              @case ('employee') {
-                <select
-                  required
-                  [name]="field.key"
-                  [attr.aria-label]="field.label"
-                  [(ngModel)]="field.value"
-                >
-                  <option [ngValue]="undefined" disabled>Choose employee</option>
-                  <option value="unassigned">Unassigned</option>
-                  @for (person of employees; track person.id) {
-                    <option [value]="person.id">
-                      {{ person.name }} &middot; {{ person.team }}
-                    </option>
-                  }
-                </select>
-              }
               @case ('plan') {
                 <select
                   required
@@ -57,7 +41,7 @@
                   [attr.aria-label]="field.label"
                   [(ngModel)]="field.value"
                 >
-                  <option [ngValue]="undefined" disabled>Choose queue</option>
+                  <option [ngValue]="undefined" disabled>Choose category</option>
                   @for (row of workflow?.rows; track row.queueId) {
                     <option [value]="row.queueId">{{ row.name }}</option>
                   }

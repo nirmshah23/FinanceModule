@@ -5,18 +5,6 @@
       {{ workflow.fields.identifier }} <strong>{{ item.id }}</strong>
     </p>
     <div class="fields">
-      <label
-        >Assigned to<select
-          name="assigneeId"
-          [ngModel]="item.assigneeId ?? null"
-          (ngModelChange)="item.assigneeId = $event"
-        >
-          <option [ngValue]="null">Unassigned</option>
-          @for (person of employees; track person.id) {
-            <option [value]="person.id">{{ person.name }} &middot; {{ person.team }}</option>
-          }
-        </select></label
-      >
       @if (item.payee !== undefined) {
         <label>Payee<input name="payee" required [(ngModel)]="item.payee" /></label>
       } @else {
@@ -30,14 +18,14 @@
         </select></label
       >
       <label
-        >Queue<select name="queueId" [(ngModel)]="item.queueId">
+        >Category<select name="queueId" [(ngModel)]="item.queueId">
           @for (row of workflow.rows; track row.queueId) {
             <option [value]="row.queueId">{{ row.name }}</option>
           }
         </select></label
       >
       <label
-        >Days in queue<input
+        >Days in category<input
           name="days"
           type="number"
           min="0"
