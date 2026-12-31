@@ -1,0 +1,194 @@
+<main>
+  <header>
+    <div>
+      <h2>Payment Processing</h2>
+    </div>
+    @if (stage() === 'open') {
+    <button
+      matButton="filled"
+      [disabled]="!ready() || busy()"
+      (click)="edit()"
+    >
+      Create invoice
+    </button>
+    }
+  </header>
+  <nav aria-label="Payment steps">
+    <a routerLink="/payment-processing" [attr.aria-current]="stage() === 'open' ? 'page' : null">Open invoices ({{open().length}})</a>
+    <a routerLink="/payment-processing" [queryParams]="{step:'pending'}" [attr.aria-current]="stage() === 'pending' ? 'page' : null">Pending batches ({{groups().length}})</a>
+    <a routerLink="/payment-processing" [queryParams]="{step:'issued'}" [attr.aria-current]="stage() === 'issued' ? 'page' : null">Issued payments ({{issued().length}})</a>
+  </nav>
+  <p role="status">{{message()}}</p>
+  @if (stage() === 'open' && editor() !== undefined) {
+  <form (ngSubmit)="save()">
+    <h3>{{editor() ? 'Edit invoice' : 'Create invoice'}}</h3>
+    <label
+      >Description<input
+        autofocus
+        required
+        maxlength="200"
+        name="description"
+        [(ngModel)]="description"
+    /></label>
+    <label
+      >Payee<select name="payee" [(ngModel)]="payeeId">
+        @for (p of payees; track p.id) {
+        <option [value]="p.id">{{p.name}} ({{p.method}})</option>
+        }
+      </select></label
+    >
+    <label
+      >Amount (USD)<input
+        required
+        inputmode="decimal"
+        placeholder="0.00"
+        name="amount"
+        [(ngModel)]="amount"
+    /></label>
+    <div>
+      <button matButton="filled" [disabled]="busy()">Save invoice</button
+      ><button matButton type="button" (click)="editor.set(undefined)">
+        Cancel
+      </button>
+    </div>
+  </form>
+  }
+  @if (stage() === 'pending') {
+    @for (group of groups(); track group.id) {
+      <section>
+        <div class="batch">
+          <strong>Batch {{group.id.slice(0,8)}} &middot; {{group.rows.length}} {{group.rows.length === 1 ? 'invoice' : 'invoices'}} &middot; {{group.totalCents/100 | currency}}</strong>
+          <div>
+            <button matButton [disabled]="busy()" (click)="deleteBatch(group.id)">Delete batch</button>
+            <button matButton="filled" [disabled]="busy() || group.marked > 0" (click)="payBatch(group.id)">Pay batch</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="identity"><input type="checkbox" [disabled]="busy()" [checked]="group.marked === group.rows.length" [indeterminate]="group.marked > 0 && group.marked < group.rows.length" (change)="select(group.rows, $any($event.target).checked, true)">Select all for release</label>
+          <button matButton="outlined" [disabled]="busy() || !group.marked" (click)="release(group.id, group.rows)">Release selected ({{group.marked}})</button>
+        </div>
+        <table>
+          <thead><tr><th>Invoice</th><th>Payee</th><th>Method</th><th>Amount</th></tr></thead>
+          <tbody>
+          @for (member of group.rows; track member.id) {
+            <tr><td><label class="identity"><input type="checkbox" [disabled]="busy()" [checked]="releases().has(member.id)" (change)="select([member], $any($event.target).checked, true)">
+            <span>{{member.description}}<small>{{member.id}}</small></span></label></td>
+            <td>{{payee(member.payeeId).name}}</td><td>{{payee(member.payeeId).method}}</td><td>{{member.amountCents/100 | currency}}</td></tr>
+          }
+          </tbody>
+        </table>
+      </section>
+    } @empty {<p>No pending batches. Create a batch from Open invoices.</p>}
+  } @else {
+  <section>
+    @if (stage() === 'open') {
+    <div class="batch">
+      <label class="identity"><input type="checkbox" [disabled]="busy() || !open().length" [checked]="!!open().length && batch().length === open().length" [indeterminate]="batch().length > 0 && batch().length < open().length" (change)="select(open(), $any($event.target).checked)">Select all</label>
+      <strong
+        >{{batch().length}} selected &middot; {{total()/100 | currency}}</strong
+      >
+      <button
+        matButton="filled"
+        [disabled]="!batch().length || busy() || editor() !== undefined"
+        (click)="createBatch()"
+      >
+        Create batch
+      </button>
+    </div>
+    }
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Invoice</th>
+            <th>Payee / method</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of visible(); track row.id) {
+          <tr>
+            <td>
+              <div class="identity">
+                @if (!row.deleted && !row.batchId && !active(row)) {<input
+                  type="checkbox" [disabled]="busy()"
+                  [attr.aria-label]="'Select '+row.description"
+                  [checked]="selected().has(row.id)"
+                  (change)="select([row], $any($event.target).checked)"
+                />}
+                <div>
+                  <strong>{{row.description}}</strong><small>{{row.id}}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              {{payee(row.payeeId).name}}<small
+                >{{payee(row.payeeId).method}}</small
+              >
+            </td>
+            <td>{{row.amountCents/100 | currency}}</td>
+            <td>{{active(row) ? 'Paid' : 'Open'}}</td>
+            <td>
+              @if (active(row); as payment) {
+              <button matButton (click)="download(row,payment)">
+                Download {{payment.method}}
+              </button>
+              <button matButton [disabled]="busy()" (click)="confirmVoid(row)">
+                Void payment
+              </button>
+              } @else if (!row.deleted && !row.batchId) {
+              <button matButton [disabled]="busy()" (click)="edit(row)">
+                Edit</button
+              ><button matButton [disabled]="busy()" (click)="remove(row)">
+                Delete
+              </button>
+              }
+              <button
+                matButton
+                [attr.aria-expanded]="history() === row.id"
+                (click)="history.set(history() === row.id ? '' : row.id)"
+              >
+                History
+              </button>
+            </td>
+          </tr>
+          @if (history() === row.id) {
+          <tr>
+            <td colspan="5">
+              <strong>Payment history &middot; {{row.description}}</strong>
+              @for (p of row.payments; track p.id) {
+              <p>
+                Issued {{p.method}} &middot; {{p.amountCents/100 | currency}} to
+                {{p.recipient}} &middot; {{p.issuedAt | date:'medium'}}<small
+                  >Payment {{p.id}} @if (p.batchId) { &middot; Batch {{p.batchId}} }</small
+                >
+              </p>
+              @if (p.voidedAt) {
+              <p>
+                Voided {{p.method}} &middot; {{p.voidedAt |
+                date:'medium'}}<small>Payment {{p.id}}</small>
+              </p>
+              } } @empty {
+              <p>No payment activity.</p>
+              }
+            </td>
+          </tr>
+          } } @empty {
+          <tr>
+            <td colspan="5">
+              {{ready() ? (stage() === 'issued' ? 'No issued payments.' : 'No open invoices.') : 'Waiting for invoice
+              data.'}}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  }
+  <button matButton [disabled]="busy()" (click)="reset()">
+    Reset payment demo data
+  </button>
+</main>

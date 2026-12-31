@@ -1,0 +1,5 @@
+[
+  {"id":"juniper","name":"Juniper Care Partners","method":"ACH"},
+  {"id":"alder","name":"Alder Medical Transport","method":"Check"},
+  {"id":"willow","name":"Willow Diagnostic Group","method":"ACH"}
+]

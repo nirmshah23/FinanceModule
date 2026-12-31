@@ -85,6 +85,7 @@ describe('Finance workflows', () => {
       'Organization chart',
       'Claims Payments',
       'Capitation Revenue',
+      'Payment Processing',
     ]);
     await click('.chip');
     expect(page.querySelector('.listing a')?.textContent).toContain('Workflow');
