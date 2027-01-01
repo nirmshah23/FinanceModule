@@ -93,90 +93,119 @@
         </button>
       </div>
       <div class="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>
-                <input
-                  type="checkbox"
-                  aria-label="Select all filtered claims" [disabled]="busy() || !shown().length"
-                  [checked]="all()"
-                  (change)="select(shown(), $any($event.target).checked)"
-                />
-              </th>
-              <th>Claim Number</th>
-              <th>Received Date</th>
-              <th>Health Plan</th>
-              <th>Payee</th>
-              <th>Original</th>
-              <th>Settled</th>
-              <th>Payable</th>
-              <th>Claim Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (c of shown(); track c.id) {
-              <tr [class.chosen]="picked().has(c.id)">
-                <td>
-                  <input
-                    type="checkbox"
-                    [attr.aria-label]="'Select ' + c.id"
-                    [checked]="picked().has(c.id)"
-                    (change)="select([c], $any($event.target).checked)"
-                  />
-                </td>
-                <td>
-                  <button
-                    class="link"
-                    [attr.aria-expanded]="expanded() === c.id"
-                    (click)="toggle(c.id)"
-                  >
-                    {{ c.id }}
-                  </button>
-                </td>
-                <td>{{ c.receivedDate }}</td>
-                <td>{{ c.healthPlan }}</td>
-                <td>{{ c.payee }}</td>
-                <td>{{ c.paymentAmountCents / 100 | currency }}</td>
-                <td>{{ (c.paymentAmountCents - c.ledger!.balance) / 100 | currency }}</td>
-                <td [class.negative]="c.ledger!.balance < 0">
-                  <b>{{ c.ledger!.balance / 100 | currency }}</b>
-                </td>
-                <td>{{ c.queueId === ready ? 'Ready to Pay' : 'Cleared' }}</td>
-              </tr>
-              @if (expanded() === c.id) {
-                <tr>
-                  <td colspan="9">
-                    @for (i of history(c.id); track i.id) {
-                      <b>{{ i.id }} · {{ i.paid }}</b>
-                      @for (s of i.settlements; track $index) {
-                        @for (pair of s.allocations; track $index) {
-                          @if (pair.negative === c.id) {
-                            <p>
-                              {{ pair.positive }} offset {{ pair.amount / 100 | currency }}
-                              {{ s.reversed ? '(reversed)' : '' }}
-                            </p>
-                          }
-                        }
-                      }
-                    } @empty {
-                      No previous settlements.
+        @let availableColumns =
+          [
+            'select',
+            'claim',
+            'received',
+            'plan',
+            'payee',
+            'original',
+            'settled',
+            'payable',
+            'status',
+          ];
+        <table mat-table [dataSource]="claimRows()" multiTemplateDataRows>
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              <input
+                type="checkbox"
+                aria-label="Select all filtered claims"
+                [disabled]="busy() || !shown().length"
+                [checked]="all()"
+                (change)="select(shown(), $any($event.target).checked)"
+              />
+            </th>
+            <td mat-cell *matCellDef="let c">
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Select ' + c.id"
+                [checked]="picked().has(c.id)"
+                (change)="select([c], $any($event.target).checked)"
+              />
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="claim">
+            <th mat-header-cell *matHeaderCellDef>Claim Number</th>
+            <td mat-cell *matCellDef="let c">
+              <button
+                class="link"
+                [attr.aria-expanded]="expanded() === c.id"
+                (click)="toggle(c.id)"
+              >
+                {{ c.id }}
+              </button>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="received">
+            <th mat-header-cell *matHeaderCellDef>Received Date</th>
+            <td mat-cell *matCellDef="let c">{{ c.receivedDate }}</td>
+          </ng-container>
+          <ng-container matColumnDef="plan">
+            <th mat-header-cell *matHeaderCellDef>Health Plan</th>
+            <td mat-cell *matCellDef="let c">{{ c.healthPlan }}</td>
+          </ng-container>
+          <ng-container matColumnDef="payee">
+            <th mat-header-cell *matHeaderCellDef>Payee</th>
+            <td mat-cell *matCellDef="let c">{{ c.payee }}</td>
+          </ng-container>
+          <ng-container matColumnDef="original">
+            <th mat-header-cell *matHeaderCellDef>Original</th>
+            <td mat-cell *matCellDef="let c">{{ c.paymentAmountCents / 100 | currency }}</td>
+          </ng-container>
+          <ng-container matColumnDef="settled">
+            <th mat-header-cell *matHeaderCellDef>Settled</th>
+            <td mat-cell *matCellDef="let c">
+              {{ (c.paymentAmountCents - c.ledger!.balance) / 100 | currency }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="payable">
+            <th mat-header-cell *matHeaderCellDef>Payable</th>
+            <td mat-cell *matCellDef="let c" [class.negative]="c.ledger!.balance < 0">
+              <b>{{ c.ledger!.balance / 100 | currency }}</b>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Claim Status</th>
+            <td mat-cell *matCellDef="let c">
+              {{ c.queueId === ready ? 'Ready to Pay' : 'Cleared' }}
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="availableColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let c; columns: availableColumns"
+            [class.chosen]="picked().has(c.id)"
+          ></tr>
+          <ng-container matColumnDef="history">
+            <td mat-cell *matCellDef="let c" colspan="9">
+              @for (i of history(c.id); track i.id) {
+                <b>{{ i.id }} · {{ i.paid }}</b>
+                @for (s of i.settlements; track $index) {
+                  @for (pair of s.allocations; track $index) {
+                    @if (pair.negative === c.id) {
+                      <p>
+                        {{ pair.positive }} offset {{ pair.amount / 100 | currency }}
+                        {{ s.reversed ? '(reversed)' : '' }}
+                      </p>
                     }
-                  </td>
-                </tr>
+                  }
+                }
+              } @empty {
+                No previous settlements.
               }
-            } @empty {
-              <tr>
-                <td colspan="9">No matching claims.</td>
-              </tr>
-            }
-          </tbody>
+            </td>
+          </ng-container>
+          <tr mat-row *matRowDef="let row; columns: ['history']; when: isExpanded"></tr>
+          <tr *matNoDataRow>
+            <td colspan="9">No matching claims.</td>
+          </tr>
         </table>
       </div>
     </section>
   } @else {
     @let draft = tab() === 'drafts';
-    <section>
+    <section class="vouchers">
       @if (draft) {
         <div class="tools">
           <button
@@ -188,132 +217,196 @@
           ><a routerLink="/ledger">Add claims from Available Claims</a>
         </div>
       }
-      @for (i of draft ? drafts() : posted(); track i.id) {
-        <article>
-          <div class="row" [class.draft-row]="draft">
-            @if (draft) {
+      @let voucherColumns =
+        draft
+          ? ['select', 'number', 'payee', 'net', 'actions']
+          : ['number', 'payee', 'net', 'actions', 'payment'];
+      <div class="voucher-scroll">
+        <table
+          mat-table
+          class="voucher-table"
+          [attr.aria-label]="draft ? 'Draft Vouchers' : 'Posted Vouchers'"
+          [dataSource]="voucherRows()"
+          multiTemplateDataRows
+        >
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>Select</th>
+            <td mat-cell *matCellDef="let i">
               <input
                 type="checkbox"
                 [attr.aria-label]="'Select ' + i.id"
                 [checked]="marked().has(i.id)"
                 (change)="select([i], $any($event.target).checked, true)"
               />
-            }
-            <button class="link" [attr.aria-expanded]="expanded() === i.id" (click)="toggle(i.id)">
-              {{ i.id }}
-            </button>
-            <div class="grow">
-              <b>{{ name(i.payeeId) }}</b><small
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="number">
+            <th mat-header-cell *matHeaderCellDef>Voucher number</th>
+            <td mat-cell *matCellDef="let i">
+              <button
+                class="link"
+                [attr.aria-expanded]="expanded() === i.id"
+                (click)="toggle(i.id)"
+              >
+                {{ i.id }}
+              </button>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="payee">
+            <th mat-header-cell *matHeaderCellDef>Payee / Status</th>
+            <td mat-cell *matCellDef="let i">
+              <b>{{ name(i.payeeId) }}</b
+              ><small
                 >{{ i.lines!.length }} claims ·
                 {{ draft ? 'Draft' : i.paid ? 'Paid' : i.batchId ? 'Pending batch' : 'Posted' }}
-                {{ i.posted ? ' ? Posted ' + i.posted : '' }}</small
+                {{ i.posted ? ' \u00b7 Posted ' + i.posted : '' }}</small
               >
-            </div>
-            <div>
-              <b>{{ i.amountCents / 100 | currency }}</b><small>{{
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="net">
+            <th mat-header-cell *matHeaderCellDef>Net amount</th>
+            <td mat-cell *matCellDef="let i">
+              <b>{{ i.amountCents / 100 | currency }}</b
+              ><small>{{
                 !eligible(i)
                   ? 'Positive claim required'
                   : i.amountCents > 0
                     ? 'Disbursement'
                     : 'Automatic settlement'
               }}</small>
-            </div>
-            @if (draft) {
-              <button matButton [disabled]="busy()" (click)="startAdd(i)">Add claims</button
-              ><button matButton [disabled]="busy() || !eligible(i)" (click)="post([i])">
-                Post</button
-              ><button
-                matButton
-                [disabled]="busy()"
-                (click)="run('delete', [i], [], 'Delete ' + i.id + ' and release all claims?')"
-              >
-                Delete
-              </button>
-            } @else if (!i.paid && !i.batchId) {
-              <button
-                matButton
-                [disabled]="busy()"
-                (click)="run('unpost', [i], [], 'Delete the posting for ' + i.id + '? The voucher will return to Draft Vouchers with its claims still reserved.')"
-              >
-                Delete
-              </button>
-            }
-            @if (!draft) { <app-voucher-analytics [voucher]="i" /> }
-            @if (i.paid) {
-              <div>
-                Paid {{ i.paid
-                }}<small>{{ active(i)?.method || 'No disbursement' }} {{ active(i)?.id }}</small>
-              </div>
-            }
-          </div>
-          @if (expanded() === i.id) {
-            <p>
-              Positive {{ breakdown(i).positive / 100 | currency }} ? Negative
-              {{ breakdown(i).negative / 100 | currency }} ? Net
-              {{ i.amountCents / 100 | currency }}
-            </p>
-            <div class="scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Claim</th>
-                    <th>Received</th>
-                    <th>Health Plan</th>
-                    <th>Voucher amount</th>
-                    <th>Current balance</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (l of i.lines; track l.id) {
-                    <tr>
-                      <td>{{ l.id }}</td>
-                      <td>{{ l.received }}</td>
-                      <td>{{ l.plan }}</td>
-                      <td>{{ l.amount / 100 | currency }}</td>
-                      <td>{{ claim(l.id).ledger!.balance / 100 | currency }}</td>
-                      <td>
-                        {{
-                          claim(l.id).queueId === 'claim-6'
-                            ? 'Remittance Ready'
-                            : claim(l.id).queueId === ready
-                              ? 'Ready to Pay'
-                              : 'Cleared'
-                        }}
-                        @if (draft) {
-                          <button matButton [disabled]="busy()" (click)="remove(i, l.id)">
-                            Remove
-                          </button>
-                        }
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-            @for (s of i.settlements; track $index) {
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let i">
+              @if (draft) {
+                <button matButton [disabled]="busy()" (click)="startAdd(i)">Add claims</button
+                ><button matButton [disabled]="busy() || !eligible(i)" (click)="post([i])">
+                  Post</button
+                ><button
+                  matButton
+                  [disabled]="busy()"
+                  (click)="run('delete', [i], [], 'Delete ' + i.id + ' and release all claims?')"
+                >
+                  Delete
+                </button>
+              } @else if (!i.paid && !i.batchId) {
+                <button
+                  matButton
+                  [disabled]="busy()"
+                  (click)="
+                    run(
+                      'unpost',
+                      [i],
+                      [],
+                      'Delete the posting for ' +
+                        i.id +
+                        '? The voucher will return to Draft Vouchers with its claims still reserved.'
+                    )
+                  "
+                >
+                  Delete
+                </button>
+              }
+              @if (!draft) {
+                <app-voucher-analytics [voucher]="i" />
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="payment">
+            <th mat-header-cell *matHeaderCellDef>Payment</th>
+            <td mat-cell *matCellDef="let i">
+              @if (i.paid) {
+                <div>
+                  Paid {{ i.paid
+                  }}<small>{{ active(i)?.method || 'No disbursement' }} {{ active(i)?.id }}</small>
+                </div>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="voucherColumns"></tr>
+          <tr mat-row class="voucher-row" *matRowDef="let row; columns: voucherColumns"></tr>
+          <ng-container matColumnDef="details">
+            <td mat-cell *matCellDef="let i" [attr.colspan]="voucherColumns.length">
               <p>
-                <b>{{ s.date }} · {{ s.reference || 'Automatic settlement' }}</b>
-                {{ s.reversed ? 'Reversed ' + s.reversed : '' }}
+                Positive {{ breakdown(i).positive / 100 | currency }} &middot; Negative
+                {{ breakdown(i).negative / 100 | currency }} &middot; Net
+                {{ i.amountCents / 100 | currency }}
               </p>
-              @for (pair of s.allocations; track $index) {
+              <div class="scroll">
+                @let claimColumns = ['claim', 'received', 'plan', 'amount', 'balance', 'status'];
+                <table mat-table [dataSource]="i.lines!">
+                  <ng-container matColumnDef="claim">
+                    <th mat-header-cell *matHeaderCellDef>Claim</th>
+                    <td mat-cell *matCellDef="let l">{{ l.id }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="received">
+                    <th mat-header-cell *matHeaderCellDef>Received</th>
+                    <td mat-cell *matCellDef="let l">{{ l.received }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="plan">
+                    <th mat-header-cell *matHeaderCellDef>Health Plan</th>
+                    <td mat-cell *matCellDef="let l">{{ l.plan }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="amount">
+                    <th mat-header-cell *matHeaderCellDef>Voucher amount</th>
+                    <td mat-cell *matCellDef="let l">{{ l.amount / 100 | currency }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="balance">
+                    <th mat-header-cell *matHeaderCellDef>Current balance</th>
+                    <td mat-cell *matCellDef="let l">
+                      {{ claim(l.id).ledger!.balance / 100 | currency }}
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef>Status</th>
+                    <td mat-cell *matCellDef="let l">
+                      {{
+                        claim(l.id).queueId === 'claim-6'
+                          ? 'Remittance Ready'
+                          : claim(l.id).queueId === ready
+                            ? 'Ready to Pay'
+                            : 'Cleared'
+                      }}
+                      @if (draft) {
+                        <button matButton [disabled]="busy()" (click)="remove(i, l.id)">
+                          Remove
+                        </button>
+                      }
+                    </td>
+                  </ng-container>
+                  <tr mat-header-row *matHeaderRowDef="claimColumns"></tr>
+                  <tr mat-row *matRowDef="let row; columns: claimColumns"></tr>
+                </table>
+              </div>
+              @for (s of i.settlements; track $index) {
                 <p>
-                  {{ pair.positive }} offset {{ pair.negative }} by
-                  {{ pair.amount / 100 | currency }}
+                  <b>{{ s.date }} · {{ s.reference || 'Automatic settlement' }}</b>
+                  {{ s.reversed ? 'Reversed ' + s.reversed : '' }}
+                </p>
+                @for (pair of s.allocations; track $index) {
+                  <p>
+                    {{ pair.positive }} offset {{ pair.negative }} by
+                    {{ pair.amount / 100 | currency }}
+                  </p>
+                }
+              }
+              @for (p of i.payments; track p.id) {
+                <p>
+                  {{ p.method }} · {{ p.amountCents / 100 | currency }} · {{ p.id }} · Issued
+                  {{ p.issuedAt }} {{ p.voidedAt ? 'Voided ' + p.voidedAt : '' }}
                 </p>
               }
-            }
-            @for (p of i.payments; track p.id) {
-              <p>
-                {{ p.method }} · {{ p.amountCents / 100 | currency }} · {{ p.id }} · Issued
-                {{ p.issuedAt }} {{ p.voidedAt ? 'Voided ' + p.voidedAt : '' }}
-              </p>
-            }
-          }
-        </article>
-      } @empty {
-        <p>No {{ draft ? 'draft' : 'posted' }} vouchers.</p>
-      }
+            </td>
+          </ng-container>
+          <tr mat-row *matRowDef="let row; columns: ['details']; when: isExpanded"></tr>
+          <tr *matNoDataRow>
+            <td [attr.colspan]="voucherColumns.length">
+              No {{ draft ? 'draft' : 'posted' }} vouchers.
+            </td>
+          </tr>
+        </table>
+      </div>
     </section>
   }
 </main>

@@ -4,6 +4,8 @@ Open Finance Ledger after Claims. Available Claims, Draft Vouchers and Posted Vo
 
 In the standalone Finance-Workflow.html demo, a fresh browser profile shows 49 available claims. Reloading restores saved claims and voucher reservations from browser storage.
 
+Draft and posted vouchers share an Angular Material table. Expanding a voucher opens a full-width detail row with its claim lines. The column headers identify the voucher number, payee and status, net amount and actions. Drafts include a selection column. Posted vouchers include a payment column.
+
 ## Selection and drafts
 
 Ready to Pay creates one ledger entry per claim. A zero-dollar claim instead goes straight to Remittance Ready. Moving an unreserved Ready to Pay claim out of that category deletes its ledger entry. Returning it creates a fresh entry with its claim Received Date.

@@ -491,7 +491,7 @@ body {
   box-shadow: inset 3px 0 0 0 var(--amber);
 }
 
-.td-m {
+.dt .td-m {
   padding: 10px 8px 10px 16px;
   vertical-align: middle;
 }
@@ -509,7 +509,7 @@ body {
 }
 
 /* ── VALUE CELL with embedded trend ── */
-.td-v {
+.dt .td-v {
   text-align: center;
   padding: 8px 4px;
   vertical-align: middle;
@@ -613,7 +613,7 @@ body {
 }
 
 /* ── SPARKLINE CELL ── */
-.td-spark {
+.dt .td-spark {
   text-align: center;
   padding: 6px 4px;
   vertical-align: middle;

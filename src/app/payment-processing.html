@@ -4,156 +4,228 @@
       <h2>Voucher Processing</h2>
     </div>
     @if (stage() === 'open') {
-    <button
-      matButton="filled"
-      [disabled]="!ready() || busy()"
-      (click)="edit()"
-    >
-      Create voucher
-    </button>
+      <button matButton="filled" [disabled]="!ready() || busy()" (click)="edit()">
+        Create voucher
+      </button>
     }
   </header>
   <nav aria-label="Voucher processing steps">
-    <a routerLink="/payment-processing" [attr.aria-current]="stage() === 'open' ? 'page' : null">Posted Vouchers ({{open().length}})</a>
-    <a routerLink="/payment-processing" [queryParams]="{step:'pending'}" [attr.aria-current]="stage() === 'pending' ? 'page' : null">Pending batches ({{groups().length}})</a>
-    <a routerLink="/payment-processing" [queryParams]="{step:'issued'}" [attr.aria-current]="stage() === 'issued' ? 'page' : null">Issued payments ({{issued().length}})</a>
-  </nav>
-  <p role="status">{{message()}}</p>
-  @if (stage() === 'open' && editor() !== undefined) {
-  <form (ngSubmit)="save()">
-    <h3>{{editor() ? 'Edit voucher' : 'Create voucher'}}</h3>
-    <label
-      >Description<input
-        autofocus
-        required
-        maxlength="200"
-        name="description"
-        [(ngModel)]="description"
-    /></label>
-    <label>Voucher type
-      <select name="voucherType" required [(ngModel)]="voucherTypeId">
-        @for (type of manualTypes; track type.id) {
-          <option [value]="type.id">{{type.name}}</option>
-        }
-      </select>
-    </label>
-    <label
-      >Payee<select name="payee" [(ngModel)]="payeeId">
-        @for (p of payees; track p.id) {
-        <option [value]="p.id">{{p.name}} ({{p.method}})</option>
-        }
-      </select></label
+    <a routerLink="/payment-processing" [attr.aria-current]="stage() === 'open' ? 'page' : null"
+      >Posted Vouchers ({{ open().length }})</a
     >
-    <label
-      >Amount (USD)<input
-        required
-        inputmode="decimal"
-        placeholder="0.00"
-        name="amount"
-        [(ngModel)]="amount"
-    /></label>
-    <div>
-      <button matButton="filled" [disabled]="busy()">Save voucher</button
-      ><button matButton type="button" (click)="editor.set(undefined)">
-        Cancel
-      </button>
-    </div>
-  </form>
+    <a
+      routerLink="/payment-processing"
+      [queryParams]="{ step: 'pending' }"
+      [attr.aria-current]="stage() === 'pending' ? 'page' : null"
+      >Pending batches ({{ groups().length }})</a
+    >
+    <a
+      routerLink="/payment-processing"
+      [queryParams]="{ step: 'issued' }"
+      [attr.aria-current]="stage() === 'issued' ? 'page' : null"
+      >Issued payments ({{ issued().length }})</a
+    >
+  </nav>
+  <p role="status">{{ message() }}</p>
+  @if (stage() === 'open' && editor() !== undefined) {
+    <form (ngSubmit)="save()">
+      <h3>{{ editor() ? 'Edit voucher' : 'Create voucher' }}</h3>
+      <label
+        >Description<input
+          autofocus
+          required
+          maxlength="200"
+          name="description"
+          [(ngModel)]="description"
+      /></label>
+      <label
+        >Voucher type
+        <select name="voucherType" required [(ngModel)]="voucherTypeId">
+          @for (type of manualTypes; track type.id) {
+            <option [value]="type.id">{{ type.name }}</option>
+          }
+        </select>
+      </label>
+      <label
+        >Payee<select name="payee" [(ngModel)]="payeeId">
+          @for (p of payees; track p.id) {
+            <option [value]="p.id">{{ p.name }} ({{ p.method }})</option>
+          }
+        </select></label
+      >
+      <label
+        >Amount (USD)<input
+          required
+          inputmode="decimal"
+          placeholder="0.00"
+          name="amount"
+          [(ngModel)]="amount"
+      /></label>
+      <div>
+        <button matButton="filled" [disabled]="busy()">Save voucher</button
+        ><button matButton type="button" (click)="editor.set(undefined)">Cancel</button>
+      </div>
+    </form>
   }
   @if (stage() === 'pending') {
     @for (group of groups(); track group.id) {
       <section>
         <div class="batch">
-          <strong>Batch {{group.id.slice(0,8)}} &middot; {{group.rows.length}} {{group.rows.length === 1 ? 'voucher' : 'vouchers'}} &middot; {{group.totalCents/100 | currency}}</strong>
+          <strong
+            >Batch {{ group.id.slice(0, 8) }} &middot; {{ group.rows.length }}
+            {{ group.rows.length === 1 ? 'voucher' : 'vouchers' }} &middot;
+            {{ group.totalCents / 100 | currency }}</strong
+          >
           <div>
-            <button matButton [disabled]="busy()" (click)="deleteBatch(group.id)">Delete batch</button>
-            <button matButton="filled" [disabled]="busy() || group.marked > 0" (click)="payBatch(group.id)">Pay batch</button>
+            <button matButton [disabled]="busy()" (click)="deleteBatch(group.id)">
+              Delete batch
+            </button>
+            <button
+              matButton="filled"
+              [disabled]="busy() || group.marked > 0"
+              (click)="payBatch(group.id)"
+            >
+              Pay batch
+            </button>
           </div>
         </div>
         <div class="toolbar">
-          <label class="identity"><input type="checkbox" [disabled]="busy()" [checked]="group.marked === group.rows.length" [indeterminate]="group.marked > 0 && group.marked < group.rows.length" (change)="select(group.rows, $any($event.target).checked, true)">Select all for release</label>
-          <button matButton="outlined" [disabled]="busy() || !group.marked" (click)="release(group.id, group.rows)">Release selected ({{group.marked}})</button>
+          <label class="identity"
+            ><input
+              type="checkbox"
+              [disabled]="busy()"
+              [checked]="group.marked === group.rows.length"
+              [indeterminate]="group.marked > 0 && group.marked < group.rows.length"
+              (change)="select(group.rows, $any($event.target).checked, true)"
+            />Select all for release</label
+          >
+          <button
+            matButton="outlined"
+            [disabled]="busy() || !group.marked"
+            (click)="release(group.id, group.rows)"
+          >
+            Release selected ({{ group.marked }})
+          </button>
         </div>
-        <table>
-          <thead><tr><th>Voucher</th><th>Payee</th><th>Method</th><th>Amount</th></tr></thead>
-          <tbody>
-          @for (member of group.rows; track member.id) {
-            <tr><td><label class="identity"><input type="checkbox" [disabled]="busy()" [checked]="releases().has(member.id)" (change)="select([member], $any($event.target).checked, true)">
-            <span>{{member.description}}<small>{{member.id}} &middot; {{voucherType(member.voucherTypeId).name}}</small></span></label></td>
-            <td>{{payee(member.payeeId).name}}</td><td>{{payee(member.payeeId).method}}</td><td>{{member.amountCents/100 | currency}}</td></tr>
-          }
-          </tbody>
+        @let voucherColumns = ['voucher', 'payee', 'method', 'amount'];
+        <table mat-table [dataSource]="group.rows">
+          <ng-container matColumnDef="voucher">
+            <th mat-header-cell *matHeaderCellDef>Voucher</th>
+            <td mat-cell *matCellDef="let member">
+              <label class="identity"
+                ><input
+                  type="checkbox"
+                  [disabled]="busy()"
+                  [checked]="releases().has(member.id)"
+                  (change)="select([member], $any($event.target).checked, true)"
+                />
+                <span
+                  >{{ member.description
+                  }}<small
+                    >{{ member.id }} &middot; {{ voucherType(member.voucherTypeId).name }}</small
+                  ></span
+                ></label
+              >
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="payee">
+            <th mat-header-cell *matHeaderCellDef>Payee</th>
+            <td mat-cell *matCellDef="let member">{{ payee(member.payeeId).name }}</td>
+          </ng-container>
+          <ng-container matColumnDef="method">
+            <th mat-header-cell *matHeaderCellDef>Method</th>
+            <td mat-cell *matCellDef="let member">{{ payee(member.payeeId).method }}</td>
+          </ng-container>
+          <ng-container matColumnDef="amount">
+            <th mat-header-cell *matHeaderCellDef>Amount</th>
+            <td mat-cell *matCellDef="let member">{{ member.amountCents / 100 | currency }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="voucherColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: voucherColumns"></tr>
         </table>
       </section>
-    } @empty {<p>No pending batches. Create a batch from Posted Vouchers.</p>}
-  } @else {
-  <section>
-    @if (stage() === 'open') {
-    <div class="batch">
-      <label class="identity"><input type="checkbox" [disabled]="busy() || !open().length" [checked]="!!open().length && batch().length === open().length" [indeterminate]="batch().length > 0 && batch().length < open().length" (change)="select(open(), $any($event.target).checked)">Select all</label>
-      <strong
-        >{{batch().length}} selected &middot; {{total()/100 | currency}}</strong
-      >
-      <button
-        matButton="filled"
-        [disabled]="!batch().length || busy() || editor() !== undefined"
-        (click)="createBatch()"
-      >
-        Create batch
-      </button>
-    </div>
+    } @empty {
+      <p>No pending batches. Create a batch from Posted Vouchers.</p>
     }
-    <div class="scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Voucher</th>
-            <th>Payee / method</th>
-            <th>Amount</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of visible(); track row.id) {
-          <tr>
-            <td>
+  } @else {
+    <section>
+      @if (stage() === 'open') {
+        <div class="batch">
+          <label class="identity"
+            ><input
+              type="checkbox"
+              [disabled]="busy() || !open().length"
+              [checked]="!!open().length && batch().length === open().length"
+              [indeterminate]="batch().length > 0 && batch().length < open().length"
+              (change)="select(open(), $any($event.target).checked)"
+            />Select all</label
+          >
+          <strong>{{ batch().length }} selected &middot; {{ total() / 100 | currency }}</strong>
+          <button
+            matButton="filled"
+            [disabled]="!batch().length || busy() || editor() !== undefined"
+            (click)="createBatch()"
+          >
+            Create batch
+          </button>
+        </div>
+      }
+      <div class="scroll">
+        @let voucherColumns = ['voucher', 'payee', 'amount', 'status', 'actions'];
+        <table mat-table [dataSource]="voucherRows()" multiTemplateDataRows>
+          <ng-container matColumnDef="voucher">
+            <th mat-header-cell *matHeaderCellDef>Voucher</th>
+            <td mat-cell *matCellDef="let row">
               <div class="identity">
-                @if (!row.deleted && !row.batchId && !active(row)) {<input
-                  type="checkbox" [disabled]="busy()"
-                  [attr.aria-label]="'Select '+row.description"
-                  [checked]="selected().has(row.id)"
-                  (change)="select([row], $any($event.target).checked)"
-                />}
+                @if (!row.deleted && !row.batchId && !active(row)) {
+                  <input
+                    type="checkbox"
+                    [disabled]="busy()"
+                    [attr.aria-label]="'Select ' + row.description"
+                    [checked]="selected().has(row.id)"
+                    (change)="select([row], $any($event.target).checked)"
+                  />
+                }
                 <div>
-                  <strong>{{row.description}}</strong><small>{{row.id}} &middot; {{voucherType(row.voucherTypeId).name}}</small>
+                  <strong>{{ row.description }}</strong><small
+                    >{{ row.id }} &middot; {{ voucherType(row.voucherTypeId).name }}</small
+                  >
                 </div>
               </div>
             </td>
-            <td>
-              {{payee(row.payeeId).name}}<small
-                >{{payee(row.payeeId).method}}</small
-              >
+          </ng-container>
+          <ng-container matColumnDef="payee">
+            <th mat-header-cell *matHeaderCellDef>Payee / method</th>
+            <td mat-cell *matCellDef="let row">
+              {{ payee(row.payeeId).name }}<small>{{ payee(row.payeeId).method }}</small>
             </td>
-            <td>{{row.amountCents/100 | currency}}</td>
-            <td>{{active(row) ? 'Paid' : 'Posted'}}</td>
-            <td>
-              @if (stage() === 'open') { <app-voucher-analytics [voucher]="row" /> }
-              @if (active(row); as payment) {
-              <button matButton (click)="download(row,payment)">
-                Download {{payment.method}}
-              </button>
-              <button matButton [disabled]="busy()" (click)="confirmVoid(row)">
-                Void payment
-              </button>
-              } @else if (stage() === 'open') {
-              @if (!row.lines) {
-              <button matButton [disabled]="busy()" (click)="edit(row)">
-                Edit</button>
+          </ng-container>
+          <ng-container matColumnDef="amount">
+            <th mat-header-cell *matHeaderCellDef>Amount</th>
+            <td mat-cell *matCellDef="let row">{{ row.amountCents / 100 | currency }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let row">{{ active(row) ? 'Paid' : 'Posted' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let row">
+              @if (stage() === 'open') {
+                <app-voucher-analytics [voucher]="row" />
               }
-              <button matButton [disabled]="busy()" (click)="remove(row)">
-                Delete
-              </button>
+              @if (active(row); as payment) {
+                <button matButton (click)="download(row, payment)">
+                  Download {{ payment.method }}
+                </button>
+                <button matButton [disabled]="busy()" (click)="confirmVoid(row)">
+                  Void payment
+                </button>
+              } @else if (stage() === 'open') {
+                @if (!row.lines) {
+                  <button matButton [disabled]="busy()" (click)="edit(row)">Edit</button>
+                }
+                <button matButton [disabled]="busy()" (click)="remove(row)">Delete</button>
               }
               <button
                 matButton
@@ -163,42 +235,50 @@
                 History
               </button>
             </td>
-          </tr>
-          @if (history() === row.id) {
-          <tr>
-            <td colspan="5">
-              <strong>Payment history &middot; {{row.description}}</strong>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="voucherColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: voucherColumns"></tr>
+          <ng-container matColumnDef="history">
+            <td mat-cell *matCellDef="let row" colspan="5">
+              <strong>Payment history &middot; {{ row.description }}</strong>
               @for (p of row.payments; track p.id) {
-              <p>
-                Issued {{p.method}} &middot; {{p.amountCents/100 | currency}} to
-                {{p.recipient}} &middot; {{p.issuedAt | date:'medium'}}<small
-                  >{{voucherType(p.voucherTypeId).name}} &middot; Payment {{p.id}} @if (p.batchId) { &middot; Batch {{p.batchId}} }</small
-                >
-              </p>
-              @if (p.voidedAt) {
-              <p>
-                Voided {{p.method}} &middot; {{p.voidedAt |
-                date:'medium'}}<small>Payment {{p.id}}</small>
-              </p>
-              } } @empty {
-              <p>No payment activity.</p>
+                <p>
+                  Issued {{ p.method }} &middot; {{ p.amountCents / 100 | currency }} to
+                  {{ p.recipient }} &middot; {{ p.issuedAt | date: 'medium'
+                  }}<small
+                    >{{ voucherType(p.voucherTypeId).name }} &middot; Payment {{ p.id }}
+                    @if (p.batchId) {
+                      &middot; Batch {{ p.batchId }}
+                    }
+                  </small>
+                </p>
+                @if (p.voidedAt) {
+                  <p>
+                    Voided {{ p.method }} &middot; {{ p.voidedAt | date: 'medium'
+                    }}<small>Payment {{ p.id }}</small>
+                  </p>
+                }
+              } @empty {
+                <p>No payment activity.</p>
               }
             </td>
-          </tr>
-          } } @empty {
-          <tr>
+          </ng-container>
+          <tr mat-row *matRowDef="let row; columns: ['history']; when: showHistory"></tr>
+          <tr *matNoDataRow>
             <td colspan="5">
-              {{ready() ? (stage() === 'issued' ? 'No issued payments.' : 'No posted vouchers.') : 'Waiting for voucher
-              data.'}}
+              {{
+                ready()
+                  ? stage() === 'issued'
+                    ? 'No issued payments.'
+                    : 'No posted vouchers.'
+                  : 'Waiting for voucher
+              data.'
+              }}
             </td>
           </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
+        </table>
+      </div>
+    </section>
   }
-  <button matButton [disabled]="busy()" (click)="reset()">
-    Reset voucher demo data
-  </button>
+  <button matButton [disabled]="busy()" (click)="reset()">Reset voucher demo data</button>
 </main>

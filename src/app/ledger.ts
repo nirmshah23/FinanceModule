@@ -1,3 +1,5 @@
+import { materialTable } from './material-table';
+import { MatNoDataRow } from '@angular/material/table';
 import { VoucherAnalytics } from './voucher-analytics';
 ﻿import { Component, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, formatCurrency } from '@angular/common';
@@ -19,7 +21,15 @@ import { Operation } from './core/models/ledger';
 const money = (amount: number) => formatCurrency(amount / 100, 'en-US', '$');
 @Component({
   selector: 'app-ledger',
-  imports: [VoucherAnalytics, MatButton, FormsModule, CurrencyPipe, RouterLink],
+  imports: [
+    ...materialTable,
+    MatNoDataRow,
+    VoucherAnalytics,
+    MatButton,
+    FormsModule,
+    CurrencyPipe,
+    RouterLink,
+  ],
   templateUrl: './ledger.html',
   styleUrl: './ledger.scss',
 })
@@ -50,6 +60,13 @@ export class Ledger {
   empty = new Set<string>();
   picked = signal(new Set<string>());
   marked = signal(new Set<string>());
+  // Re-evaluate the Material detail row predicate when the expanded ID changes.
+  readonly claimRows = computed(() => {
+    const rows = this.shown();
+    return this.expanded() ? [...rows] : rows;
+  });
+  readonly isExpanded = (_: number, row: Claim | Invoice) => row.id === this.expanded();
+
   expanded = signal('');
   target = '';
   filters = signal<Record<string, string>>({});
@@ -64,6 +81,10 @@ export class Ledger {
   });
   drafts = computed(() => this.data().invoices.filter((i) => !i.posted));
   posted = computed(() => this.data().invoices.filter((i) => i.posted));
+  readonly voucherRows = computed(() => {
+    const rows = this.tab() === 'drafts' ? this.drafts() : this.posted();
+    return this.expanded() ? [...rows] : rows;
+  });
   tabs = computed(() =>
     [
       {

@@ -1,10 +1,16 @@
+import { materialTable } from './material-table';
+import { MatNoDataRow } from '@angular/material/table';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { WorkflowService } from './core/services/workflow.service';
 import { employees } from './employees';
 
 @Component({
-  imports: [MatButton],
+  imports: [
+    ...materialTable,
+    MatNoDataRow,
+    MatButton,
+  ],
   styleUrl: './organization.scss',
   templateUrl: './organization.html',
 })

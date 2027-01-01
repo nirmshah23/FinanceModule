@@ -1,3 +1,11 @@
+import { materialTable } from './material-table';
+import {
+  MatNoDataRow,
+  MatFooterCell,
+  MatFooterCellDef,
+  MatFooterRow,
+  MatFooterRowDef,
+} from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { WorkflowService } from './core/services/workflow.service';
@@ -52,6 +60,12 @@ class RowSelection {
 @Component({
   selector: 'app-workflow',
   imports: [
+    ...materialTable,
+    MatNoDataRow,
+    MatFooterCell,
+    MatFooterCellDef,
+    MatFooterRow,
+    MatFooterRowDef,
     QueueTasks,
     DashboardActions,
     TaskDashboard,

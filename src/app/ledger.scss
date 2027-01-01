@@ -7,8 +7,7 @@
 }
 header,
 .tools,
-.bar,
-.row {
+.bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -60,7 +59,6 @@ strong {
 }
 .tools,
 .bar,
-.row,
 p {
   padding: 14px 16px;
 }
@@ -121,10 +119,11 @@ td {
 }
 th {
   background: #f4f7fb;
-  position: sticky;
-  top: 0;
   color: #53637b;
   font-size: 12px;
+  font-weight: 700;
+  position: sticky;
+  top: 0;
 }
 .chosen {
   background: #f4f3ff;
@@ -147,29 +146,32 @@ a {
 .link:hover {
   text-decoration: underline;
 }
-article {
-  border-top: 1px solid #e0e6f0;
+.voucher-scroll {
+  overflow-x: auto;
+  border-radius: 12px;
 }
-.draft-row {
-  display: grid;
-  grid-template-columns: auto max-content minmax(0, 1fr) 148px repeat(3, max-content);
+.voucher-table .mat-column-payee,
+.voucher-table .mat-column-net,
+.voucher-table .mat-column-payment {
+  white-space: normal;
   overflow-wrap: anywhere;
 }
-.draft-row button {
+.voucher-table .mat-column-net {
+  min-width: 110px;
+}
+.voucher-table .mat-column-actions {
   white-space: nowrap;
+  text-align: center;
 }
-.grow {
-  flex: 1;
-}
-.row > div {
-  max-width: 320px;
+.voucher-table .mat-column-details {
+  padding: 0;
+  white-space: normal;
 }
 @media (max-width: 1150px) {
   nav a {
     padding: 12px;
   }
   .tools,
-  .row,
   .bar {
     gap: 8px;
     padding: 12px;

@@ -14,21 +14,24 @@ test('post a partial recovery and pay and void a positive voucher', async ({ pag
     await page.getByLabel('Select CL-5-' + id).check();
   await button('Create vouchers').click();
   await go('Draft Vouchers');
-  await expect(page.locator('article')).toHaveCount(2);
+  await expect(page.locator('.voucher-row')).toHaveCount(2);
+  await expect(page.locator('.voucher-table > thead th')).toHaveText([
+    'Select', 'Voucher number', 'Payee / Status', 'Net amount', 'Actions',
+  ]);
   await page.evaluate(() => document.fonts.ready);
   for (const width of [1024, 1150, 1440]) {
     await page.setViewportSize({width, height: 768});
     for (const name of ['Add claims', 'Post', 'Delete']) {
-      const positions = await page.locator('article').getByRole('button', {name, exact:true})
+      const positions = await page.locator('.voucher-row').getByRole('button', {name, exact:true})
         .evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().x));
       expect(positions).toHaveLength(2);
       expect(positions[0]).toBeCloseTo(positions[1], 0);
     }
-    expect(await page.locator('article .row').evaluateAll(rows =>
+    expect(await page.locator('.voucher-scroll').evaluateAll(rows =>
       rows.every(row => row.scrollWidth <= row.clientWidth))).toBe(true);
   }
   await page.setViewportSize({width:1024, height:768});
-  for (const box of await page.locator('article input').all()) await box.check();
+  for (const box of await page.locator('.voucher-row input').all()) await box.check();
   await button('Post selected (2)').click();
   await expect(page.getByText('Vouchers posted.')).toBeVisible();
   await go('Available Claims');
@@ -80,11 +83,19 @@ test('filter, extend a draft and settle a zero voucher without payment', async (
   await expect(page.getByText('Claims added.')).toBeVisible();
   await view('Draft Vouchers');
   await page.getByRole('button', { name: /INV-/ }).click();
-  await expect(page.locator('tbody tr')).toHaveCount(2);
+  await expect(page.locator('.mat-column-details tbody tr')).toHaveCount(2);
   await button('Post').click();
   await expect(page.getByText('Vouchers posted.')).toBeVisible();
   await view('Posted Vouchers');
-  await expect(page.locator('article')).toContainText('No disbursement');
+  await expect(page.locator('.voucher-table > thead th')).toHaveText([
+    'Voucher number', 'Payee / Status', 'Net amount', 'Actions', 'Payment',
+  ]);
+  await expect(page.locator('.voucher-row')).toContainText('No disbursement');
+  const posted = page.getByRole('table', { name: 'Posted Vouchers' });
+  await posted.getByRole('button', { name: /INV-/ }).press('Enter');
+  await expect(posted.locator('.mat-column-details tbody tr')).toHaveCount(2);
+  await posted.getByRole('button', { name: /INV-/ }).press('Enter');
+  await expect(posted.locator('.mat-column-details')).toHaveCount(0);
   await view('Voucher Processing');
   await expect(page.locator('tbody input')).toHaveCount(3);
 });
@@ -165,5 +176,5 @@ test('deleting a posted claim voucher in processing returns it to drafts', async
   await page.reload();
   await go('Finance Ledger');
   await go('Draft Vouchers');
-  await expect(page.locator('article')).toContainText('Clover Hill Pediatrics');
+  await expect(page.locator('.voucher-row')).toContainText('Clover Hill Pediatrics');
 });

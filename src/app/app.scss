@@ -21,7 +21,7 @@
   color: var(--muted);
 }
 .avatar,
-.dt thead th.th-spark {
+.dt th[mat-header-cell].th-spark {
   cursor: default;
 }
 .dept-card {
@@ -33,12 +33,12 @@
 .dt {
   min-width: 560px;
 }
-.dt thead th {
+.dt th[mat-header-cell] {
   letter-spacing: 0;
   font-size: 10px;
   padding-inline: 1px;
 }
-.dt thead th:first-child {
+.dt th[mat-header-cell]:first-child {
   padding-left: 16px;
 }
 .sparkline-wrap {
@@ -157,7 +157,7 @@ textarea {
     background: white;
     padding-left: 9px;
   }
-  .dt thead th:first-child {
+  .dt th[mat-header-cell]:first-child {
     position: sticky;
     left: 0;
     z-index: 3;

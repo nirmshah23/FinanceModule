@@ -38,7 +38,13 @@
           Find by {{ list.fields.identifier }}, Health Plan, {{ list.fields.name }} or Category
         </label>
         <div class="list-head search-controls">
-          <input id="listing-search" #find type="search" [value]="search()" (input)="search.set(find.value)" />
+          <input
+            id="listing-search"
+            #find
+            type="search"
+            [value]="search()"
+            (input)="search.set(find.value)"
+          />
           <button matButton="outlined" (click)="clearSearch(); find.focus()">Clear search</button>
           <strong role="status">{{ matches().length }} of {{ list.items.length }} items</strong>
         </div>
@@ -56,65 +62,70 @@
           }
         </div>
         <div class="scroll" tabindex="0" role="region" [attr.aria-label]="list.title">
-          <table [attr.aria-label]="list.title">
-            <thead>
-              <tr>
-                <th>
-                  <input
-                    type="checkbox"
-                    aria-label="Select all matching entries"
-                    [disabled]="!listRows.rows().length"
-                    [checked]="listRows.all()"
-                    [indeterminate]="!!listRows.ids().size && !listRows.all()"
-                    (change)="listRows.toggleAll()"
-                  />
-                  {{ list.fields.identifier }}
-                </th>
-                <th>Health Plan</th>
-                <th>{{ list.fields.name }}</th>
-                <th>Category</th>
-                <th>Days in category</th>
-                <th>Payment Due Date</th>
-                @for (column of list.fields.columns; track column) {
-                  <th>{{ column }}</th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of matches(); track item.id) {
-                <tr>
-                  <td>
-                    <input
-                      type="checkbox"
-                      [attr.aria-label]="'Select ' + item.id"
-                      [checked]="listRows.ids().has(item.id)"
-                      (change)="listRows.toggle(item.id)"
-                    />
-                    {{ item.id }}
-                    <button
-                      class="edit"
-                      type="button"
-                      [attr.aria-label]="'Edit ' + item.id"
-                      (click)="edit(item.id)"
-                    >
-                      Edit
-                    </button>
-                  </td>
-                  <td>{{ item.healthPlan }}</td>
-                  <td>{{ item.payee ?? item.member }}</td>
-                  <td>{{ item.category }}</td>
-                  <td>{{ item.days }}</td>
-                  <td>{{ item.dueDate }}</td>
-                  @for (column of list.fields.columns; track column) {
-                    <td>{{ item.payment[column] ?? '—' }}</td>
-                  }
-                </tr>
-              } @empty {
-                <tr>
-                  <td [attr.colspan]="6 + list.fields.columns.length">No matching items.</td>
-                </tr>
-              }
-            </tbody>
+          @let itemColumns =
+            ['id', 'plan', 'name', 'category', 'days', 'due', ...list.fields.columns];
+          <table mat-table [dataSource]="matches()" [attr.aria-label]="list.title">
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef>
+                <input
+                  type="checkbox"
+                  aria-label="Select all matching entries"
+                  [disabled]="!listRows.rows().length"
+                  [checked]="listRows.all()"
+                  [indeterminate]="!!listRows.ids().size && !listRows.all()"
+                  (change)="listRows.toggleAll()"
+                />
+                {{ list.fields.identifier }}
+              </th>
+              <td mat-cell *matCellDef="let item">
+                <input
+                  type="checkbox"
+                  [attr.aria-label]="'Select ' + item.id"
+                  [checked]="listRows.ids().has(item.id)"
+                  (change)="listRows.toggle(item.id)"
+                />
+                {{ item.id }}
+                <button
+                  class="edit"
+                  type="button"
+                  [attr.aria-label]="'Edit ' + item.id"
+                  (click)="edit(item.id)"
+                >
+                  Edit
+                </button>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="plan">
+              <th mat-header-cell *matHeaderCellDef>Health Plan</th>
+              <td mat-cell *matCellDef="let item">{{ item.healthPlan }}</td>
+            </ng-container>
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>{{ list.fields.name }}</th>
+              <td mat-cell *matCellDef="let item">{{ item.payee ?? item.member }}</td>
+            </ng-container>
+            <ng-container matColumnDef="category">
+              <th mat-header-cell *matHeaderCellDef>Category</th>
+              <td mat-cell *matCellDef="let item">{{ item.category }}</td>
+            </ng-container>
+            <ng-container matColumnDef="days">
+              <th mat-header-cell *matHeaderCellDef>Days in category</th>
+              <td mat-cell *matCellDef="let item">{{ item.days }}</td>
+            </ng-container>
+            <ng-container matColumnDef="due">
+              <th mat-header-cell *matHeaderCellDef>Payment Due Date</th>
+              <td mat-cell *matCellDef="let item">{{ item.dueDate }}</td>
+            </ng-container>
+            @for (column of list.fields.columns; track column) {
+              <ng-container [matColumnDef]="column">
+                <th mat-header-cell *matHeaderCellDef>{{ column }}</th>
+                <td mat-cell *matCellDef="let item">{{ item.payment[column] ?? '—' }}</td>
+              </ng-container>
+            }
+            <tr mat-header-row *matHeaderRowDef="itemColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: itemColumns"></tr>
+            <tr *matNoDataRow>
+              <td [attr.colspan]="6 + list.fields.columns.length">No matching items.</td>
+            </tr>
           </table>
         </div>
       </section>
@@ -169,7 +180,8 @@
               />
             </div>
             <div class="scroll">
-              <table class="dt" [attr.aria-label]="card.name">
+              @let metricColumns = ['metric', ...ages, 'trend'];
+              <table mat-table fixedLayout [dataSource]="card.rows" class="dt" [attr.aria-label]="card.name">
                 <colgroup>
                   <col class="col-metric" />
                   @for (age of ages; track age) {
@@ -177,78 +189,82 @@
                   }
                   <col class="col-spark" />
                 </colgroup>
-                <thead>
-                  <tr>
-                    <th>Metric</th>
-                    @for (age of ages; track age) {
-                      <th>{{ age }}</th>
-                    }
-                    <th class="th-spark">Trend ↗</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (row of card.rows; track row.name) {
-                    <tr class="sev-{{ row.color }}">
-                      <td class="td-m">
-                        <div class="m-name">{{ row.name }}</div>
-                        <div class="m-desc">{{ row.description }}</div>
-                      </td>
-                      @for (cell of row.cells; track $index; let i = $index) {
-                        <td class="td-v">
-                          <div class="cell-wrap">
-                            <a
-                              class="chip c-{{ cell.value ? row.color : 'zero' }}"
-                              [class.c-total]="i === 4"
-                              [routerLink]="['/items', row.queueId]"
-                              [queryParams]="i === 4 ? null : { age: i }"
-                              [attr.aria-label]="row.name + ' ' + ages[i] + ', ' + cell.value"
-                              title="View items · Right-click for actions"
-                              (contextmenu)="
-                                open(panel, row, i, i === 4 ? 'Aging Analysis' : 'Goals', $event)
-                              "
-                            >
-                              {{ cell.value }}</a
-                            >
-                            <span class="mini-trend {{ cell.tone }}">{{ cell.text }}</span>
-                          </div>
-                        </td>
-                      }
-                      <td class="td-spark">
-                        <button
-                          class="sparkline-wrap {{ row.cells[4].tone }}"
-                          [attr.aria-label]="'Trend analysis for ' + row.name"
-                          (click)="open(panel, row, 4, 'Trend Analysis')"
+                <ng-container matColumnDef="metric">
+                  <th mat-header-cell *matHeaderCellDef>Metric</th>
+                  <td mat-cell *matCellDef="let row" class="td-m">
+                    <div class="m-name">{{ row.name }}</div>
+                    <div class="m-desc">{{ row.description }}</div>
+                  </td>
+                </ng-container>
+                @for (age of ages; track age; let i = $index) {
+                  <ng-container [matColumnDef]="age">
+                    <th mat-header-cell *matHeaderCellDef>{{ age }}</th>
+                    <td mat-cell *matCellDef="let row" class="td-v">
+                      @let cell = row.cells[i];
+                      <div class="cell-wrap">
+                        <a
+                          class="chip c-{{ cell.value ? row.color : 'zero' }}"
+                          [class.c-total]="i === 4"
+                          [routerLink]="['/items', row.queueId]"
+                          [queryParams]="i === 4 ? null : { age: i }"
+                          [attr.aria-label]="row.name + ' ' + ages[i] + ', ' + cell.value"
+                          title="View items · Right-click for actions"
+                          (contextmenu)="
+                            open(panel, row, i, i === 4 ? 'Aging Analysis' : 'Goals', $event)
+                          "
                         >
-                          <svg viewBox="0 0 46 28" width="46" height="28">
-                            <polygon
-                              [attr.points]="'2,27 ' + row.line + ' 44,27'"
-                              fill="currentColor"
-                              opacity=".1"
-                            />
-                            <polyline
-                              [attr.points]="row.line"
-                              stroke="currentColor"
-                              fill="none"
-                              stroke-width="1.7"
-                            />
-                            <circle
-                              cx="44"
-                              [attr.cy]="row.points[7][1]"
-                              r="2"
-                              fill="currentColor"
-                            /></svg
-                          ><span class="spark-label">vs {{ active.label }}</span>
-                        </button>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
+                          {{ cell.value }}</a
+                        >
+                        <span class="mini-trend {{ cell.tone }}">{{ cell.text }}</span>
+                      </div>
+                    </td>
+                  </ng-container>
+                }
+                <ng-container matColumnDef="trend">
+                  <th mat-header-cell *matHeaderCellDef class="th-spark">Trend ↗</th>
+                  <td mat-cell *matCellDef="let row" class="td-spark">
+                    <button
+                      class="sparkline-wrap {{ row.cells[4].tone }}"
+                      [attr.aria-label]="'Trend analysis for ' + row.name"
+                      (click)="open(panel, row, 4, 'Trend Analysis')"
+                    >
+                      <svg viewBox="0 0 46 28" width="46" height="28">
+                        <polygon
+                          [attr.points]="'2,27 ' + row.line + ' 44,27'"
+                          fill="currentColor"
+                          opacity=".1"
+                        />
+                        <polyline
+                          [attr.points]="row.line"
+                          stroke="currentColor"
+                          fill="none"
+                          stroke-width="1.7"
+                        />
+                        <circle
+                          cx="44"
+                          [attr.cy]="row.points[7][1]"
+                          r="2"
+                          fill="currentColor"
+                        /></svg
+                      ><span class="spark-label">vs {{ active.label }}</span>
+                    </button>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="metricColumns"></tr>
+                <tr
+                  mat-row
+                  *matRowDef="let row; columns: metricColumns"
+                  class="sev-{{ row.color }}"
+                ></tr>
               </table>
             </div>
           </section>
         }
       </div>
-      <app-task-dashboard (share)="share(sharing, $event)" (openTasks)="open(panel, $event.row, $event.index, 'Tasks')" />
+      <app-task-dashboard
+        (share)="share(sharing, $event)"
+        (openTasks)="open(panel, $event.row, $event.index, 'Tasks')"
+      />
     }
     <footer>
       <span>Simulated data · {{ date(0) }} vs {{ date(1) }}</span>
@@ -302,7 +318,11 @@
       @switch (tab()) {
         @case ('Items') {
           <label
-            >Find by {{ s.row.fields.identifier }}, Health Plan, {{ s.row.fields.name }} or Category<input type="search" [value]="query()" (input)="query.set($any($event.target).value)"
+            >Find by {{ s.row.fields.identifier }}, Health Plan, {{ s.row.fields.name }} or
+            Category<input
+              type="search"
+              [value]="query()"
+              (input)="query.set($any($event.target).value)"
           /></label>
           <div class="bulk-actions">
             <button
@@ -318,94 +338,88 @@
             }
           </div>
           <div class="scroll" tabindex="0" role="region" aria-label="Category items">
-            <table>
-              <thead>
-                <tr>
-                  <th>
-                    <input
-                      type="checkbox"
-                      aria-label="Select all matching entries"
-                      [disabled]="!drawerRows.rows().length"
-                      [checked]="drawerRows.all()"
-                      [indeterminate]="!!drawerRows.ids().size && !drawerRows.all()"
-                      (change)="drawerRows.toggleAll()"
-                    />
-                    {{ s.row.fields.identifier }}
-                  </th>
-                  <th>Health Plan</th>
-                  <th>{{ s.row.fields.name }}</th>
-                  <th>Days in category</th>
-                  <th>Payment Due Date</th>
-                  @for (column of s.row.fields.columns; track column) {
-                    <th>{{ column }}</th>
-                  }
-                </tr>
-              </thead>
-              <tbody>
-                @for (item of filtered(); track item.id) {
-                  <tr>
-                    <td>
-                      <input
-                        type="checkbox"
-                        [attr.aria-label]="'Select ' + item.id"
-                        [checked]="drawerRows.ids().has(item.id)"
-                        (change)="drawerRows.toggle(item.id)"
-                      />
-                      {{ item.id }}
-                      <button
-                        class="edit"
-                        type="button"
-                        [attr.aria-label]="'Edit ' + item.id"
-                        (click)="edit(item.id)"
-                      >
-                        Edit
-                      </button>
-                    </td>
-                    <td>{{ item.healthPlan }}</td>
-                    <td>{{ item.payee ?? item.member }}</td>
-                    <td>{{ item.days }}</td>
-                    <td>{{ item.dueDate }}</td>
-                    @for (column of s.row.fields.columns; track column) {
-                      <td>{{ item.payment[column] ?? '—' }}</td>
-                    }
-                  </tr>
-                } @empty {
-                  <tr>
-                    <td [attr.colspan]="5 + s.row.fields.columns.length">No matching items.</td>
-                  </tr>
-                }
-              </tbody>
+            @let itemColumns = ['id', 'plan', 'name', 'days', 'due', ...s.row.fields.columns];
+            <table mat-table [dataSource]="filtered()">
+              <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef>
+                  <input
+                    type="checkbox"
+                    aria-label="Select all matching entries"
+                    [disabled]="!drawerRows.rows().length"
+                    [checked]="drawerRows.all()"
+                    [indeterminate]="!!drawerRows.ids().size && !drawerRows.all()"
+                    (change)="drawerRows.toggleAll()"
+                  />
+                  {{ s.row.fields.identifier }}
+                </th>
+                <td mat-cell *matCellDef="let item">
+                  <input
+                    type="checkbox"
+                    [attr.aria-label]="'Select ' + item.id"
+                    [checked]="drawerRows.ids().has(item.id)"
+                    (change)="drawerRows.toggle(item.id)"
+                  />
+                  {{ item.id }}
+                  <button
+                    class="edit"
+                    type="button"
+                    [attr.aria-label]="'Edit ' + item.id"
+                    (click)="edit(item.id)"
+                  >
+                    Edit
+                  </button>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="plan">
+                <th mat-header-cell *matHeaderCellDef>Health Plan</th>
+                <td mat-cell *matCellDef="let item">{{ item.healthPlan }}</td>
+              </ng-container>
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>{{ s.row.fields.name }}</th>
+                <td mat-cell *matCellDef="let item">{{ item.payee ?? item.member }}</td>
+              </ng-container>
+              <ng-container matColumnDef="days">
+                <th mat-header-cell *matHeaderCellDef>Days in category</th>
+                <td mat-cell *matCellDef="let item">{{ item.days }}</td>
+              </ng-container>
+              <ng-container matColumnDef="due">
+                <th mat-header-cell *matHeaderCellDef>Payment Due Date</th>
+                <td mat-cell *matCellDef="let item">{{ item.dueDate }}</td>
+              </ng-container>
+              @for (column of s.row.fields.columns; track column) {
+                <ng-container [matColumnDef]="column">
+                  <th mat-header-cell *matHeaderCellDef>{{ column }}</th>
+                  <td mat-cell *matCellDef="let item">{{ item.payment[column] ?? '—' }}</td>
+                </ng-container>
+              }
+              <tr mat-header-row *matHeaderRowDef="itemColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: itemColumns"></tr>
+              <tr *matNoDataRow>
+                <td [attr.colspan]="5 + s.row.fields.columns.length">No matching items.</td>
+              </tr>
             </table>
           </div>
         }
         @case ('Aging Analysis') {
           <h3>Days in category by health plan</h3>
           <div class="scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Health Plan</th>
-                  @for (a of ages; track a) {
-                    <th>{{ a }}</th>
-                  }
-                </tr>
-              </thead>
-              <tbody>
-                @for (plan of breakdown(); track plan.healthPlan) {
-                  <tr>
-                    <td>{{ plan.healthPlan }}</td>
-                    @for (n of plan.counts; track $index) {
-                      <td>{{ n }}</td>
-                    }
-                  </tr>
-                }
-                <tr>
-                  <th>Total</th>
-                  @for (c of s.row.cells; track $index) {
-                    <th>{{ c.value }}</th>
-                  }
-                </tr>
-              </tbody>
+            @let planColumns = ['plan', ...ages];
+            <table mat-table [dataSource]="breakdown()">
+              <ng-container matColumnDef="plan">
+                <th mat-header-cell *matHeaderCellDef>Health Plan</th>
+                <td mat-cell *matCellDef="let plan">{{ plan.healthPlan }}</td>
+                <td mat-footer-cell *matFooterCellDef>Total</td>
+              </ng-container>
+              @for (age of ages; track age; let i = $index) {
+                <ng-container [matColumnDef]="age">
+                  <th mat-header-cell *matHeaderCellDef>{{ age }}</th>
+                  <td mat-cell *matCellDef="let plan">{{ plan.counts[i] }}</td>
+                  <td mat-footer-cell *matFooterCellDef>{{ s.row.cells[i].value }}</td>
+                </ng-container>
+              }
+              <tr mat-header-row *matHeaderRowDef="planColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: planColumns"></tr>
+              <tr mat-footer-row *matFooterRowDef="planColumns"></tr>
             </table>
           </div>
         }
@@ -427,25 +441,20 @@
             }
           </svg>
           <div class="scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Snapshot</th>
-                  @for (a of ages; track a) {
-                    <th>{{ a }}</th>
-                  }
-                </tr>
-              </thead>
-              <tbody>
-                @for (h of s.row.history; track $index) {
-                  <tr>
-                    <td>{{ date(7 - $index) }}</td>
-                    @for (n of h; track $index) {
-                      <td>{{ n }}</td>
-                    }
-                  </tr>
-                }
-              </tbody>
+            @let snapshotColumns = ['snapshot', ...ages];
+            <table mat-table [dataSource]="s.row.history">
+              <ng-container matColumnDef="snapshot">
+                <th mat-header-cell *matHeaderCellDef>Snapshot</th>
+                <td mat-cell *matCellDef="let h; let index = index">{{ date(7 - index) }}</td>
+              </ng-container>
+              @for (age of ages; track age; let i = $index) {
+                <ng-container [matColumnDef]="age">
+                  <th mat-header-cell *matHeaderCellDef>{{ age }}</th>
+                  <td mat-cell *matCellDef="let h">{{ h[i] }}</td>
+                </ng-container>
+              }
+              <tr mat-header-row *matHeaderRowDef="snapshotColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: snapshotColumns"></tr>
             </table>
           </div>
         }

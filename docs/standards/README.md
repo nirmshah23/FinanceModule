@@ -14,6 +14,7 @@ Design and test all portal screens for a minimum landscape viewport of **1024 CS
 
 ## Finance workflows
 
+- Use Angular Material tables (`mat-table`) for all tabular listings.
 - Follow the [Workflow dashboard UI standards](workflow-dashboard.md) when designing or extending a dashboard on the Workflow screen.
 - Assign employees only to tasks.
 - Use US English, USD and unambiguous reporting periods. Label service periods and payment dates separately when both appear.

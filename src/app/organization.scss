@@ -178,7 +178,7 @@ td {
   padding: 14px;
   border-bottom: 1px solid var(--border);
 }
-thead {
+th[mat-header-cell] {
   background: var(--blue-bg);
 }
 tr > :last-child {

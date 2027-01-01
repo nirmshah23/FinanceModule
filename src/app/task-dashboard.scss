@@ -43,12 +43,12 @@ select {
 .dt {
   min-width: 660px;
 }
-.dt thead th {
+.dt th[mat-header-cell] {
   font-size: 10px;
   letter-spacing: 0;
   padding-inline: 2px;
 }
-.dt thead th:first-child {
+.dt th[mat-header-cell]:first-child {
   padding-left: 16px;
 }
 .assignee {

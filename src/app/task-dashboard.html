@@ -25,74 +25,78 @@
     />
   </header>
   <div class="filters">
-      <select
-        #flow
-        aria-label="Filter tasks by workflow"
-        [value]="workflow()"
-        (change)="workflow.set(flow.value)"
-      >
-        <option value="">All workflows</option>
-        @for (card of data.board().cards; track card.id) {
-          <option [value]="card.id">{{ card.name }}</option>
-        }
-      </select>
-      <select
-        #person
-        aria-label="Filter tasks by assignee"
-        [value]="assignee()"
-        (change)="assignee.set(person.value)"
-      >
-        <option value="">All assignees</option>
-        @for (employee of employees; track employee.id) {
-          <option [value]="employee.id">{{ employee.name }}</option>
-        }
-      </select>
-    </div>
+    <select
+      #flow
+      aria-label="Filter tasks by workflow"
+      [value]="workflow()"
+      (change)="workflow.set(flow.value)"
+    >
+      <option value="">All workflows</option>
+      @for (card of data.board().cards; track card.id) {
+        <option [value]="card.id">{{ card.name }}</option>
+      }
+    </select>
+    <select
+      #person
+      aria-label="Filter tasks by assignee"
+      [value]="assignee()"
+      (change)="assignee.set(person.value)"
+    >
+      <option value="">All assignees</option>
+      @for (employee of employees; track employee.id) {
+        <option [value]="employee.id">{{ employee.name }}</option>
+      }
+    </select>
+  </div>
   <div class="scroll" tabindex="0" role="region" aria-label="Task counts">
-    <table class="dt" aria-label="Open tasks by assignee and due date">
-      <thead>
-        <tr>
-          <th class="assignee" scope="col">Assignee</th>
-          @for (column of columns; track column) {
-            <th scope="col">{{ column }}</th>
+    @let assigneeColumns = ['assignee', ...columns];
+    <table
+      mat-table
+      fixedLayout
+      [dataSource]="rows()"
+      class="dt"
+      aria-label="Open tasks by assignee and due date"
+    >
+      <ng-container matColumnDef="assignee">
+        <th mat-header-cell *matHeaderCellDef class="assignee" scope="col">Assignee</th>
+        <th *matCellDef="let row" scope="row" class="td-m">
+          <div class="m-name">{{ row.name }}</div>
+          @if (row.team) {
+            <div class="m-desc">{{ row.team }}</div>
           }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of rows(); track row.id; let total = $last) {
-          <tr
-            [class.total]="total"
-            [class.sev-red]="!total && row.priority === 0"
-            [class.sev-amber]="!total && row.priority === 1"
-          >
-            <th scope="row" class="td-m">
-              <div class="m-name">{{ row.name }}</div>
-              @if (row.team) {
-                <div class="m-desc">{{ row.team }}</div>
-              }
-            </th>
-            @for (cell of row.cells; track cell.label; let i = $index; let last = $last) {
-              @let urgency = last ? row.priority : i;
-              <td class="td-v">
-                <button
-                  class="chip"
-                  [class.c-zero]="!cell.tasks.length"
-                  [class.c-red]="urgency === 0 && cell.tasks.length > 0"
-                  [class.c-amber]="urgency === 1 && cell.tasks.length > 0"
-                  [class.c-green]="urgency > 1 && cell.tasks.length > 0"
-                  [class.c-total]="last || total"
-                  [attr.aria-label]="
-                    row.name + ', ' + cell.label + ', ' + cell.tasks.length + ' open tasks'
-                  "
-                  (click)="show(panel, row.id, cell.label)"
-                >
-                  {{ cell.tasks.length }}
-                </button>
-              </td>
-            }
-          </tr>
-        }
-      </tbody>
+        </th>
+      </ng-container>
+      @for (column of columns; track column; let i = $index; let last = $last) {
+        <ng-container [matColumnDef]="column">
+          <th mat-header-cell *matHeaderCellDef scope="col">{{ column }}</th>
+          <td mat-cell *matCellDef="let row; let total = last" class="td-v">
+            @let cell = row.cells[i];
+            @let urgency = last ? row.priority : i;
+            <button
+              class="chip"
+              [class.c-zero]="!cell.tasks.length"
+              [class.c-red]="urgency === 0 && cell.tasks.length > 0"
+              [class.c-amber]="urgency === 1 && cell.tasks.length > 0"
+              [class.c-green]="urgency > 1 && cell.tasks.length > 0"
+              [class.c-total]="last || total"
+              [attr.aria-label]="
+                row.name + ', ' + cell.label + ', ' + cell.tasks.length + ' open tasks'
+              "
+              (click)="show(panel, row.id, cell.label)"
+            >
+              {{ cell.tasks.length }}
+            </button>
+          </td>
+        </ng-container>
+      }
+      <tr mat-header-row *matHeaderRowDef="assigneeColumns"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: assigneeColumns; let total = last"
+        [class.total]="total"
+        [class.sev-red]="!total && row.priority === 0"
+        [class.sev-amber]="!total && row.priority === 1"
+      ></tr>
     </table>
   </div>
 </section>
@@ -114,7 +118,12 @@
             {{ task.workflowName }} &middot; {{ task.owner?.name }} &middot; Reports to
             {{ task.owner?.manager }}
           </div>
-          <button mat-dialog-close class="title" [style.color]="task.title | taskTitleColor" (click)="openTasks.emit(task)">
+          <button
+            mat-dialog-close
+            class="title"
+            [style.color]="task.title | taskTitleColor"
+            (click)="openTasks.emit(task)"
+          >
             {{ task.title }}
           </button>
           <p>{{ task.description }}</p>

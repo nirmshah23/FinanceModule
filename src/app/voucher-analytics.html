@@ -2,53 +2,103 @@
 <dialog #panel aria-label="Voucher analytics">
   @if (panel.open) {
     <header>
-      <div><small>Voucher analytics</small><h2>{{payee(voucher().payeeId).name}}</h2></div>
+      <div>
+        <small>Voucher analytics</small>
+        <h2>{{ payee(voucher().payeeId).name }}</h2>
+      </div>
       <button matButton (click)="panel.close()" autofocus>Close</button>
     </header>
     @if (report(); as data) {
       <div class="selected">
-        <span>Selected voucher <b>{{voucher().id}}</b></span>
-        <strong>{{voucher().amountCents / 100 | currency}}</strong>
-        <b [class.alert]="data.status.endsWith('outlier')">{{data.status}}</b>
+        <span
+          >Selected voucher <b>{{ voucher().id }}</b></span
+        >
+        <strong>{{ voucher().amountCents / 100 | currency }}</strong>
+        <b [class.alert]="data.status.endsWith('outlier')">{{ data.status }}</b>
       </div>
       @if (data.rows.length) {
         <div class="stats">
-          <div>Paid vouchers<b>{{data.rows.length}}</b></div>
-          <div>Mean<b>{{data.mean / 100 | currency}}</b></div>
-          <div>Standard deviation<b>{{data.deviation / 100 | currency}}</b></div>
+          <div>
+            Paid vouchers<b>{{ data.rows.length }}</b>
+          </div>
+          <div>
+            Mean<b>{{ data.mean / 100 | currency }}</b>
+          </div>
+          <div>
+            Standard deviation<b>{{ data.deviation / 100 | currency }}</b>
+          </div>
           @if (data.deviation) {
-            <div>Expected range (±3σ)<b>{{data.low / 100 | currency}} to {{data.high / 100 | currency}}</b></div>
+            <div>
+              Expected range (±3σ)<b
+                >{{ data.low / 100 | currency }} to {{ data.high / 100 | currency }}</b
+              >
+            </div>
           }
         </div>
-        <p>{{data.deviation ? 'Amounts more than 3 standard deviations from the mean are flagged.' : 'At least two different paid amounts are needed to flag outliers.'}}
-          Excludes the selected voucher and voided payments.</p>
+        <p>
+          {{
+            data.deviation
+              ? 'Amounts more than 3 standard deviations from the mean are flagged.'
+              : 'At least two different paid amounts are needed to flag outliers.'
+          }}
+          Excludes the selected voucher and voided payments.
+        </p>
         <header>
           <h3>Payment history</h3>
-          <label><input type="checkbox" [checked]="flaggedOnly()" (change)="flaggedOnly.set(!flaggedOnly())">
-            Outliers only ({{data.outliers.length}})</label>
+          <label
+            ><input
+              type="checkbox"
+              [checked]="flaggedOnly()"
+              (change)="flaggedOnly.set(!flaggedOnly())"
+            />
+            Outliers only ({{ data.outliers.length }})</label
+          >
         </header>
         <div class="scroll" tabindex="0" role="region" aria-label="Past paid vouchers">
-          <table>
-            <thead><tr><th>Payment date</th><th>Voucher</th><th>Type</th><th>Method</th><th>Amount</th><th>Assessment</th></tr></thead>
-            <tbody>
-              @for (row of flaggedOnly() ? data.outliers : data.rows; track row.id) {
-                <tr>
-                  <td>{{row.date | date:'mediumDate'}}</td><td>{{row.id}}</td>
-                  <td>{{row.type}}</td><td>{{row.method}}</td>
-                  <td>{{row.amountCents / 100 | currency}}</td>
-                  <td><b [class.alert]="row.status.endsWith('outlier')">{{row.status}}</b></td>
-                </tr>
-              } @empty {
-                <tr><td colspan="6">No historical outliers.</td></tr>
-              }
-            </tbody>
+          @let paymentColumns = ['date', 'voucher', 'type', 'method', 'amount', 'assessment'];
+          <table mat-table [dataSource]="flaggedOnly() ? data.outliers : data.rows">
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Payment date</th>
+              <td mat-cell *matCellDef="let row">{{ row.date | date: 'mediumDate' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="voucher">
+              <th mat-header-cell *matHeaderCellDef>Voucher</th>
+              <td mat-cell *matCellDef="let row">{{ row.id }}</td>
+            </ng-container>
+            <ng-container matColumnDef="type">
+              <th mat-header-cell *matHeaderCellDef>Type</th>
+              <td mat-cell *matCellDef="let row">{{ row.type }}</td>
+            </ng-container>
+            <ng-container matColumnDef="method">
+              <th mat-header-cell *matHeaderCellDef>Method</th>
+              <td mat-cell *matCellDef="let row">{{ row.method }}</td>
+            </ng-container>
+            <ng-container matColumnDef="amount">
+              <th mat-header-cell *matHeaderCellDef>Amount</th>
+              <td mat-cell *matCellDef="let row">{{ row.amountCents / 100 | currency }}</td>
+            </ng-container>
+            <ng-container matColumnDef="assessment">
+              <th mat-header-cell *matHeaderCellDef>Assessment</th>
+              <td mat-cell *matCellDef="let row">
+                <b [class.alert]="row.status.endsWith('outlier')">{{ row.status }}</b>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="paymentColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: paymentColumns"></tr>
+            <tr *matNoDataRow>
+              <td colspan="6">No historical outliers.</td>
+            </tr>
           </table>
         </div>
       } @else {
         <p>No previous paid vouchers for this payee. Outlier analysis is unavailable.</p>
       }
     } @else {
-      <p role="status">{{error() ? 'Could not load paid vouchers. Close and try again.' : 'Loading paid vouchers…'}}</p>
+      <p role="status">
+        {{
+          error() ? 'Could not load paid vouchers. Close and try again.' : 'Loading paid vouchers…'
+        }}
+      </p>
     }
   }
 </dialog>

@@ -1,3 +1,4 @@
+import { materialTable } from './material-table';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, output, signal, TemplateRef } from '@angular/core';
 import { MatButton } from '@angular/material/button';
@@ -24,7 +25,15 @@ function summary(id: string, name: string, team: string, tasks: TaskRow[]) {
 
 @Component({
   selector: 'app-task-dashboard',
-  imports: [TaskTitleColorPipe, DashboardActions, DatePipe, MatButton, MatDialogClose, MatDialogContent],
+  imports: [
+    ...materialTable,
+    TaskTitleColorPipe,
+    DashboardActions,
+    DatePipe,
+    MatButton,
+    MatDialogClose,
+    MatDialogContent,
+  ],
   templateUrl: './task-dashboard.html',
   styleUrl: './task-dashboard.scss',
 })

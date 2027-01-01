@@ -1,3 +1,5 @@
+import { materialTable } from './material-table';
+import { MatNoDataRow } from '@angular/material/table';
 import { VoucherAnalytics } from './voucher-analytics';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -18,7 +20,16 @@ import {
 
 @Component({
   selector: "app-payment-processing",
-  imports: [VoucherAnalytics, RouterLink, FormsModule, MatButton, CurrencyPipe, DatePipe],
+  imports: [
+    ...materialTable,
+    MatNoDataRow,
+    VoucherAnalytics,
+    RouterLink,
+    FormsModule,
+    MatButton,
+    CurrencyPipe,
+    DatePipe,
+  ],
   templateUrl: "./payment-processing.html",
   styleUrl: "./payment-processing.scss",
 })
@@ -57,6 +68,13 @@ export class PaymentProcessing {
   readonly busy = signal(false);
   readonly ready = signal(false);
   readonly message = signal("");
+  // Re-evaluate the Material detail row predicate when the expanded ID changes.
+  readonly voucherRows = computed(() => {
+    const rows = this.visible();
+    return this.history() ? [...rows] : rows;
+  });
+  readonly showHistory = (_: number, row: Invoice) => row.id === this.history();
+
   readonly history = signal("");
   readonly editor = signal<Invoice | null | undefined>(undefined);
   description = "";

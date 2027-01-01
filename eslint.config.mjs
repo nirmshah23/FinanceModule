@@ -12,5 +12,14 @@ export default defineConfig(
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Element[name=/^table$/i]:not(:has(> TextAttribute[name=mat-table]))',
+          message: 'Use Angular Material tables (<table mat-table>) for all tabular listings.',
+        },
+      ],
+    },
   },
 );

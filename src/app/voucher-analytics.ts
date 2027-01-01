@@ -1,3 +1,5 @@
+import { materialTable } from './material-table';
+import { MatNoDataRow } from '@angular/material/table';
 import { Component, inject, input, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { MatButton } from '@angular/material/button';
@@ -6,7 +8,13 @@ import { ANALYTICS, VoucherReport } from './core/services/voucher-analytics.serv
 
 @Component({
   selector: 'app-voucher-analytics',
-  imports: [CurrencyPipe, DatePipe, MatButton],
+  imports: [
+    ...materialTable,
+    MatNoDataRow,
+    CurrencyPipe,
+    DatePipe,
+    MatButton,
+  ],
   templateUrl: './voucher-analytics.html',
   styleUrl: './voucher-analytics.scss',
 })

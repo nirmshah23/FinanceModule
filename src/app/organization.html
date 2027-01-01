@@ -28,31 +28,33 @@
       />
     </label>
     <div class="scroll" tabindex="0" role="region" aria-label="Employee list">
-      <table>
-        <thead>
-          <tr>
-            <th>Employee</th>
-            <th>Role</th>
-            <th>Reporting entity</th>
-            <th>Reports to</th>
-            <th>Open tasks</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (person of matches(); track person.id) {
-            <tr>
-              <th scope="row">{{ person.name }}</th>
-              <td>{{ person.title }}</td>
-              <td>{{ person.team }}</td>
-              <td>{{ person.manager }}</td>
-              <td>{{ counts().get(person.id) ?? 0 }}</td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="5" role="status">No matching employees.</td>
-            </tr>
-          }
-        </tbody>
+      @let employeeColumns = ['employee', 'role', 'team', 'manager', 'tasks'];
+      <table mat-table [dataSource]="matches()">
+        <ng-container matColumnDef="employee">
+          <th mat-header-cell *matHeaderCellDef>Employee</th>
+          <th *matCellDef="let person" scope="row">{{ person.name }}</th>
+        </ng-container>
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef>Role</th>
+          <td mat-cell *matCellDef="let person">{{ person.title }}</td>
+        </ng-container>
+        <ng-container matColumnDef="team">
+          <th mat-header-cell *matHeaderCellDef>Reporting entity</th>
+          <td mat-cell *matCellDef="let person">{{ person.team }}</td>
+        </ng-container>
+        <ng-container matColumnDef="manager">
+          <th mat-header-cell *matHeaderCellDef>Reports to</th>
+          <td mat-cell *matCellDef="let person">{{ person.manager }}</td>
+        </ng-container>
+        <ng-container matColumnDef="tasks">
+          <th mat-header-cell *matHeaderCellDef>Open tasks</th>
+          <td mat-cell *matCellDef="let person">{{ counts().get(person.id) ?? 0 }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="employeeColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: employeeColumns"></tr>
+        <tr *matNoDataRow>
+          <td colspan="5" role="status">No matching employees.</td>
+        </tr>
       </table>
     </div>
   } @else {
@@ -60,8 +62,9 @@
       <div class="lead">
         <span class="badge" aria-hidden="true">{{ director.initials }}</span>
         <div>
-          <strong>{{ director.name }}</strong
-          ><small>{{ director.title }}, {{ director.team }}</small>
+          <strong>{{ director.name }}</strong><small
+            >{{ director.title }}, {{ director.team }}</small
+          >
         </div>
         <span>{{ counts().get(director.id) ?? 0 }} open tasks</span>
       </div>
@@ -73,8 +76,9 @@
               <span class="badge" aria-hidden="true">{{ manager.initials }}</span>
               <div>
                 <h3>{{ manager.team }}</h3>
-                <strong>{{ manager.name }}</strong
-                ><small>{{ manager.title }} &middot; Reports to {{ director.name }}</small>
+                <strong>{{ manager.name }}</strong><small
+                  >{{ manager.title }} &middot; Reports to {{ director.name }}</small
+                >
               </div>
               <span>{{ counts().get(manager.id) ?? 0 }} open tasks</span>
             </div>
@@ -83,8 +87,7 @@
                 <li>
                   <span class="badge" aria-hidden="true">{{ person.initials }}</span>
                   <div>
-                    <strong>{{ person.name }}</strong
-                    ><small>{{ person.title }}</small>
+                    <strong>{{ person.name }}</strong><small>{{ person.title }}</small>
                   </div>
                   <span>{{ counts().get(person.id) ?? 0 }} open tasks</span>
                 </li>
