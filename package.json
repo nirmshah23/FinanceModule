@@ -8,7 +8,13 @@
     "watch": "ng build --watch --configuration development",
     "pretest": "npm run test:layout",
     "test": "ng test",
-    "test:layout": "playwright test"
+    "test:layout": "playwright test",
+    "lint": "npm run lint:angular && npm run lint:styles",
+    "lint:angular": "eslint src",
+    "lint:styles": "stylelint \"src/**/*.{css,scss}\"",
+    "prestart": "npm run lint",
+    "prewatch": "npm run lint",
+    "prebuild": "npm run lint"
   },
   "private": true,
   "packageManager": "npm@10.9.3",
@@ -32,10 +38,16 @@
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
     "@playwright/test": "^1.66.1",
+    "angular-eslint": "^22.9.1",
+    "eslint": "^10.17.0",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
+    "stylelint": "^17.16.0",
+    "stylelint-config-recommended": "^18.0.0",
+    "stylelint-config-recommended-scss": "^17.0.1",
     "typescript": "~6.0.2",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.0.0"
   },
   "optionalDependencies": {

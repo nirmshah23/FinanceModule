@@ -431,9 +431,6 @@ body {
   stroke-linejoin: round;
   flex-shrink: 0;
 }
-.dept-btn.spin svg {
-  animation: spinIt 0.6s linear;
-}
 @keyframes spinIt {
   to {
     transform: rotate(360deg);
@@ -636,6 +633,9 @@ body {
 }
 .sparkline-wrap svg {
   display: block;
+}
+.dept-btn.spin svg {
+  animation: spinIt 0.6s linear;
 }
 .spark-label {
   font-family: var(--mono);

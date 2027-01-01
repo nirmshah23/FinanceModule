@@ -22,6 +22,8 @@ Design and test all portal screens for a minimum landscape viewport of **1024 CS
 
 ## Verification
 
+Run `npm run lint` to check Angular source and styles. Use `npm run build` for production verification.
+
 On Windows x64, run `.\Restart-App.ps1` from the project folder in PowerShell. Node 22.20.0 with npm is sufficient. Allow time for npm to download dependencies on the first run. Use `-Port 4300` to target a different port. Press Ctrl+C to stop the server.
 
 Run `npm test -- --watch=false` with Google Chrome installed to run the browser layout checks and Angular unit suite. Use `npm run test:layout` for the browser checks alone. Playwright starts its own local development server on port 4317.

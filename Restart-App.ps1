@@ -48,6 +48,7 @@ try {
         Stop-Process -Id $ownerId -Force -PassThru | Wait-Process -Timeout 10
     }
     Copy-Item "$PSScriptRoot\package*.json","$PSScriptRoot\tsconfig*.json" -Destination .
+    Copy-Item "$PSScriptRoot\eslint.config.mjs","$PSScriptRoot\stylelint.config.mjs" -Destination .
     $config | ConvertTo-Json -Depth 40 | Set-Content angular.json -Encoding UTF8
 
     $lockHash = (Get-FileHash package-lock.json).Hash
@@ -60,6 +61,8 @@ try {
         }
         Set-Content .installed $lockHash
     }
+    npm.cmd run lint
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     Write-Host "Starting Finance at http://localhost:$Port/"
     & $node $cli serve --port $Port
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
