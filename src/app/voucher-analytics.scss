@@ -1,0 +1,28 @@
+dialog {
+  width: min(850px, 88vw);
+  max-height: 88vh;
+  border: 0;
+  border-radius: 16px;
+  padding: 24px;
+  color: #24334a;
+  line-height: 1.5;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 16px 60px #10264040;
+}
+dialog::backdrop { background: #14253d80; }
+header, .selected, .stats { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h2, h3 { margin: 4px 0; }
+small, p, .stats { color: #526278; }
+.selected { background: #edf4fb; padding: 14px; border-radius: 8px; margin: 16px 0; }
+.selected span { overflow-wrap: anywhere; flex: 1; }
+strong, .stats b { font-size: 17px; color: #162e50; display: block; }
+.alert { color: #992f08; background: #ffeadb; padding: 4px 8px; border-radius: 6px; }
+.scroll { max-height: 39vh; overflow: auto; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+td, th { padding: 10px; border-bottom: 1px solid #dce3eb; white-space: nowrap; }
+td:nth-child(2) { max-width: 145px; white-space: normal; overflow-wrap: anywhere; }
+th { position: sticky; top: 0; background: #f2f5fa; }
+td:nth-child(5), th:nth-child(5) { text-align: right; font-variant-numeric: tabular-nums; }

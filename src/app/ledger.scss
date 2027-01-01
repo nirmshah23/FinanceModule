@@ -150,6 +150,14 @@ a {
 article {
   border-top: 1px solid #e0e6f0;
 }
+.draft-row {
+  display: grid;
+  grid-template-columns: auto max-content minmax(0, 1fr) 148px repeat(3, max-content);
+  overflow-wrap: anywhere;
+}
+.draft-row button {
+  white-space: nowrap;
+}
 .grow {
   flex: 1;
 }

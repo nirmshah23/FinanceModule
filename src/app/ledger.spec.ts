@@ -83,6 +83,7 @@ it('restores the prior signed balances on void, including a partial recovery car
   const invoice: Invoice = {
     id: 'A',
     amountCents: 23000,
+    voucherTypeId: 'claims',
     description: 'claims',
     payeeId: claims[0].payeeId!,
     revision: 1,
@@ -129,4 +130,20 @@ it('rolls back bulk posting if a negative-only voucher reaches the repository', 
   expect(
     snapshot.claims.filter((c) => c.ledger?.reserved).every((c) => c.queueId === 'claim-5'),
   ).toBe(true);
+});
+
+it('upgrades saved vouchers without replacing edits and rejects invalid manual types', async () => {
+  const store = TestBed.inject(WorkflowRepository);
+  const repo = TestBed.inject(InvoiceRepository);
+  const [row] = await repo.load();
+  const {voucherTypeId, ...legacy} = row;
+  expect(voucherTypeId).toBe('care');
+  await store.invoices.put({...legacy, description: 'Edited'} as Invoice);
+  await store.db.table('metadata').put({key:'dataset', version:8});
+  await store.load();
+  const [updated] = await repo.load();
+  expect(updated).toEqual({...row, description:'Edited', voucherTypeId:'other'});
+  for (const id of ['unknown', 'claims'])
+    await expect(repo.commit([{...updated, voucherTypeId:id}])).rejects.toThrow();
+  expect((await repo.load(true))[0]).toEqual(row);
 });

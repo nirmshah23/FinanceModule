@@ -37,6 +37,7 @@ export class InvoiceRepository {
             old.amountCents <= 0 ||
             row.deleted ||
             row.amountCents !== old.amountCents ||
+            row.voucherTypeId !== old.voucherTypeId ||
             row.payeeId !== old.payeeId
           )
             throw Error('Invalid claim voucher change.');
@@ -89,6 +90,7 @@ export class InvoiceRepository {
           work.push({
             id,
             payeeId,
+            voucherTypeId: 'claims',
             description: 'Claims · ' + payee(payeeId).name,
             lines: [],
             amountCents: 0,

@@ -1,3 +1,4 @@
+import { VoucherAnalytics } from './voucher-analytics';
 ﻿import { Component, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, formatCurrency } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -18,7 +19,7 @@ import { Operation } from './core/models/ledger';
 const money = (amount: number) => formatCurrency(amount / 100, 'en-US', '$');
 @Component({
   selector: 'app-ledger',
-  imports: [MatButton, FormsModule, CurrencyPipe, RouterLink],
+  imports: [VoucherAnalytics, MatButton, FormsModule, CurrencyPipe, RouterLink],
   templateUrl: './ledger.html',
   styleUrl: './ledger.scss',
 })
@@ -52,11 +53,15 @@ export class Ledger {
   expanded = signal('');
   target = '';
   filters = signal<Record<string, string>>({});
-  available = computed(() =>
+  unreserved = computed(() =>
     this.data()
       .claims.filter((c) => c.ledger?.balance && !c.ledger.reserved)
       .sort((a, b) => a.receivedDate!.localeCompare(b.receivedDate!) || a.id.localeCompare(b.id)),
   );
+  available = computed(() => {
+    const cutoff = this.filters()['cutoff'];
+    return cutoff ? this.unreserved().filter((c) => c.receivedDate! <= cutoff) : this.unreserved();
+  });
   drafts = computed(() => this.data().invoices.filter((i) => !i.posted));
   posted = computed(() => this.data().invoices.filter((i) => i.posted));
   tabs = computed(() =>
@@ -64,7 +69,7 @@ export class Ledger {
       {
         key: 'available',
         label: 'Available Claims',
-        values: this.available().map((c) => c.ledger!.balance),
+        values: this.shown().map((c) => c.ledger!.balance),
       },
       { key: 'drafts', label: 'Draft Vouchers', values: this.drafts().map((i) => i.amountCents) },
       { key: 'posted', label: 'Posted Vouchers', values: this.posted().map((i) => i.amountCents) },
@@ -79,7 +84,6 @@ export class Ledger {
         (!f['plan'] || c.healthPlan === f['plan']) &&
         (!f['status'] || c.queueId === f['status']) &&
         (!f['from'] || c.receivedDate! >= f['from']) &&
-        (!f['to'] || c.receivedDate! <= f['to']) &&
         (!f['sign'] || Math.sign(c.ledger!.balance) === Number(f['sign'])),
     );
   });
@@ -101,6 +105,9 @@ export class Ledger {
     void this.run();
   }
   filter(key: string, value: string) {
+    if (key === 'cutoff' && value) {
+      this.select(this.selected().filter((c) => c.receivedDate! > value), false);
+    }
     this.filters.update((f) => ({ ...f, [key]: value }));
   }
   toggle(id: string) {

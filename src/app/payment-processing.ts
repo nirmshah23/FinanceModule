@@ -1,3 +1,4 @@
+import { VoucherAnalytics } from './voucher-analytics';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Component, computed, inject, signal } from "@angular/core";
@@ -11,17 +12,22 @@ import {
   activePayment,
   payee,
   payees,
+  manualTypes,
+  voucherType,
 } from "./core/models/invoice";
 
 @Component({
   selector: "app-payment-processing",
-  imports: [RouterLink, FormsModule, MatButton, CurrencyPipe, DatePipe],
+  imports: [VoucherAnalytics, RouterLink, FormsModule, MatButton, CurrencyPipe, DatePipe],
   templateUrl: "./payment-processing.html",
   styleUrl: "./payment-processing.scss",
 })
 export class PaymentProcessing {
   readonly service = inject(InvoiceService);
 
+  readonly manualTypes = manualTypes;
+  readonly voucherType = voucherType;
+  voucherTypeId = "other";
   readonly payees = payees;
   readonly payee = payee;
   readonly active = activePayment;
@@ -93,6 +99,7 @@ export class PaymentProcessing {
   }
   edit(row?: Invoice) {
     this.description = row?.description ?? "";
+    this.voucherTypeId = row?.voucherTypeId ?? "other";
     this.payeeId = row?.payeeId ?? payees[0].id;
     this.amount = row ? (row.amountCents / 100).toFixed(2) : "";
     this.editor.set(row ?? null);
@@ -105,6 +112,7 @@ export class PaymentProcessing {
       await this.service.save(
         {
           description: this.description.trim(),
+          voucherTypeId: this.voucherTypeId,
           payeeId: this.payeeId,
           amountCents: Number(whole) * 100 + Number(fraction.padEnd(2, "0")),
         },
@@ -131,13 +139,17 @@ export class PaymentProcessing {
   remove(row: Invoice) {
     if (
       confirm(
-        "Delete this voucher? It will disappear from Voucher Processing.",
+        row.lines
+          ? "Delete the posting for " + row.id + "? The voucher will return to Finance Ledger > Draft Vouchers with its claims still reserved."
+          : "Delete this voucher? It will disappear from Voucher Processing.",
       )
     )
       void this.run(async () => {
         await this.service.remove(row);
         if (this.selected().has(row.id)) this.select([row], false);
-      }, "Voucher deleted.");
+        if (this.editor()?.id === row.id) this.editor.set(undefined);
+        if (this.history() === row.id) this.history.set("");
+      }, row.lines ? "Voucher returned to Finance Ledger drafts." : "Voucher deleted.");
   }
   confirmVoid(row: Invoice) {
     if (

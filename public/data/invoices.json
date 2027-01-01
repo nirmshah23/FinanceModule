@@ -1,5 +1,5 @@
 [
-  {"id":"INV-1001","payeeId":"juniper","description":"Care coordination services","amountCents":245000},
-  {"id":"INV-1002","payeeId":"alder","description":"December transport services","amountCents":87650},
-  {"id":"INV-1003","payeeId":"willow","description":"Laboratory services","amountCents":132000}
+  {"id":"INV-1001","voucherTypeId":"care","payeeId":"juniper","description":"Care coordination services","amountCents":245000},
+  {"id":"INV-1002","voucherTypeId":"transport","payeeId":"alder","description":"December transport services","amountCents":87650},
+  {"id":"INV-1003","voucherTypeId":"lab","payeeId":"willow","description":"Laboratory services","amountCents":132000}
 ]

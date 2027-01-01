@@ -1,3 +1,4 @@
+import { CLAIM_INVOICES } from './ledger.service';
 import {WorkflowService} from './workflow.service';
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { InvoiceRepository } from "../repositories/invoice.repository";
@@ -11,6 +12,7 @@ import {
 @Injectable({ providedIn: "root" })
 export class InvoiceService {
   private workflow=inject(WorkflowService);
+  private readonly claims = inject(CLAIM_INVOICES);
   private repo = inject(InvoiceRepository);
   readonly invoices = signal<Invoice[]>([]);
   async load(reset = false) {
@@ -42,9 +44,12 @@ export class InvoiceService {
       },
     ]);
   }
-  remove(row: Invoice) {
-    if(row.lines)throw Error('Manage this voucher in Finance Ledger.');
+  async remove(row: Invoice) {
     this.requireOpen(row);
+    if (row.lines) {
+      await this.claims.execute({ op: 'unpost', rows: [row], claims: [] });
+      return this.load();
+    }
     return this.commit([{ ...row, deleted: true }]);
   }
   readonly batches = computed(() => {
@@ -94,6 +99,7 @@ export class InvoiceService {
           recipient: recipient.name,
           payeeId: row.payeeId,
           amountCents: row.amountCents,
+          voucherTypeId: row.voucherTypeId,
           description: row.description,
         };
         return { ...row, batchId: undefined, payments: [...row.payments, payment] };

@@ -25,6 +25,12 @@ The amount from one positive claim applied to one negative claim on the same vou
 **Claim Payable Amount**:
 The signed amount available for settlement on a claim. A positive amount is owed to the payee and a negative amount represents a recovery.
 
+**Voucher Outlier**:
+A voucher whose amount falls more than three standard deviations above or below its payee's average paid voucher amount.
+
+**Voucher Type**:
+The purpose of a **Voucher**, such as claims or transportation. A payee can receive vouchers of several types using the same payment method.
+
 **Voucher**:
 A record Finance uses to settle amounts due to a vendor or other payee, including any applicable recoveries.
 

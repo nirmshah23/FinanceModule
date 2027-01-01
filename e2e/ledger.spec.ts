@@ -15,6 +15,19 @@ test('post a partial recovery and pay and void a positive voucher', async ({ pag
   await button('Create vouchers').click();
   await go('Draft Vouchers');
   await expect(page.locator('article')).toHaveCount(2);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1024, 1150, 1440]) {
+    await page.setViewportSize({width, height: 768});
+    for (const name of ['Add claims', 'Post', 'Delete']) {
+      const positions = await page.locator('article').getByRole('button', {name, exact:true})
+        .evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().x));
+      expect(positions).toHaveLength(2);
+      expect(positions[0]).toBeCloseTo(positions[1], 0);
+    }
+    expect(await page.locator('article .row').evaluateAll(rows =>
+      rows.every(row => row.scrollWidth <= row.clientWidth))).toBe(true);
+  }
+  await page.setViewportSize({width:1024, height:768});
   for (const box of await page.locator('article input').all()) await box.check();
   await button('Post selected (2)').click();
   await expect(page.getByText('Vouchers posted.')).toBeVisible();
@@ -30,7 +43,7 @@ test('post a partial recovery and pay and void a positive voucher', async ({ pag
   await button('Void payment').click();
   await go('Finance Ledger');
   await go('Posted Vouchers');
-  await button('Unpost').click();
+  await button('Delete').click();
   await expect(page.getByText('Voucher returned to drafts.')).toBeVisible();
   await page.reload();
   await go('Draft Vouchers');
@@ -96,4 +109,61 @@ test('a ready claim enters the ledger and draft reservation locks its editor', a
   await expect(dialog.getByLabel('Received Date')).toBeDisabled();
   await expect(dialog.getByRole('combobox', { name: 'Category', exact: true })).toBeDisabled();
   await expect(dialog.getByLabel('Payment Due Date')).toBeEnabled();
+});
+
+test('Available Claims totals follow filters and the inclusive cut-off', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/#/ledger');
+  const card = page.getByRole('link', { name: /Available Claims/ });
+  await expect(card).toContainText('Available Claims (49)');
+  const rows = page.locator('tbody tr');
+  const dates = await rows.locator('td:nth-child(3)').allTextContents();
+  await page.getByLabel('Select all filtered claims').check();
+  const cutoff = page.getByLabel('Cut-off Date');
+  await cutoff.fill(dates[0]);
+  await cutoff.press('Tab');
+  const count = dates.filter((date) => date === dates[0]).length;
+  await expect(rows).toHaveCount(count);
+  await expect(card).toContainText('Available Claims (' + count + ')');
+  await expect(page.locator('.bar')).toContainText(count + ' selected');
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await page.getByLabel('Claim Number').fill('CL-5-0009');
+  await expect(card).toContainText('Available Claims (1)');
+  const balance = await rows.locator('td:nth-child(8)').innerText();
+  await expect(card.locator('strong')).toHaveText(balance);
+  await expect(card).toContainText('Positive $0.00');
+  await expect(card).toContainText('Negative ' + balance);
+  await cutoff.fill('2000-01-01');
+  await expect(rows).toHaveText('No matching claims.');
+  await expect(card).toContainText('Available Claims (0)');
+  await expect(card.locator('strong')).toHaveText('$0.00');
+  await expect(page.getByRole('button', { name: 'Create vouchers' })).toBeDisabled();
+});
+
+test('deleting a posted claim voucher in processing returns it to drafts', async ({page}) => {
+  await page.goto('/#/ledger');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const go = (name: string) => page.getByRole('link', { name: new RegExp(name) }).first().click();
+  await page.getByLabel('Select CL-5-0003').check();
+  page.once('dialog', d => d.accept());
+  await button('Create vouchers').click();
+  await go('Draft Vouchers');
+  page.once('dialog', d => d.accept());
+  await button('Post').click();
+  await expect(page.getByText('Vouchers posted.')).toBeVisible();
+  await go('Voucher Processing');
+  const row = page.getByRole('row').filter({hasText:'Clover Hill Pediatrics'});
+  await row.getByRole('checkbox').check();
+  const remove = row.getByRole('button', {name:'Delete'});
+  page.once('dialog', d => d.dismiss());
+  await remove.click();
+  await expect(row.getByRole('checkbox')).toBeChecked();
+  page.once('dialog', d => d.accept());
+  await remove.press('Enter');
+  await expect(row).toHaveCount(0);
+  await expect(button('Create batch')).toBeDisabled();
+  await page.reload();
+  await go('Finance Ledger');
+  await go('Draft Vouchers');
+  await expect(page.locator('article')).toContainText('Clover Hill Pediatrics');
 });

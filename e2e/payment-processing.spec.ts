@@ -70,3 +70,41 @@ test('process a mixed batch, download, void and retain voucher history', async (
   await step('Posted Vouchers');
   await expect(page.locator('tbody input')).toHaveCount(3);
 });
+
+test('choose a manual voucher type by keyboard and retain it after reload', async ({page}) => {
+  await page.setViewportSize({width:1024,height:768});
+  await page.goto('/#/payment-processing');
+  await page.getByRole('button',{name:'Create voucher'}).click();
+  await page.getByLabel('Description').fill('Sample ride');
+  const type = page.getByLabel('Voucher type');
+  await expect(type.locator('option')).toHaveText(['Other services','Care coordination','Transportation','Laboratory']);
+  await type.focus();
+  await type.press('t');
+  await expect(type).toHaveValue('transport');
+  await page.getByLabel('Amount (USD)').fill('12.50');
+  await page.getByRole('button',{name:'Save voucher'}).click();
+  const row = page.getByRole('row').filter({hasText:'Sample ride'});
+  await expect(row).toContainText('Transportation');
+  await page.reload();
+  await row.getByRole('button',{name:'Edit'}).click();
+  await expect(type).toHaveValue('transport');
+});
+
+test('analytics compares only the selected payee and filters both tails', async ({page}) => {
+  await page.setViewportSize({width:1024,height:768});
+  await page.goto('/#/payment-processing');
+  const dialog = page.getByRole('dialog');
+  for (const [id,status] of [['1001','High outlier'],['1002','Low outlier'],['1003','Within range']]) {
+    const button = page.getByRole('row').filter({hasText:'INV-'+id}).getByRole('button',{name:'Analytics'});
+    await button.focus();
+    await button.press('Enter');
+    await expect(dialog.locator('.selected')).toContainText(status);
+    await expect(dialog.locator('tbody tr')).toHaveCount(26);
+    await dialog.getByLabel('Outliers only').check();
+    await expect(dialog.locator('tbody tr')).toHaveCount(2);
+    await expect(dialog.locator('tbody')).toContainText('Low outlier');
+    await expect(dialog.locator('tbody')).toContainText('High outlier');
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+  }
+});

@@ -30,6 +30,13 @@
         name="description"
         [(ngModel)]="description"
     /></label>
+    <label>Voucher type
+      <select name="voucherType" required [(ngModel)]="voucherTypeId">
+        @for (type of manualTypes; track type.id) {
+          <option [value]="type.id">{{type.name}}</option>
+        }
+      </select>
+    </label>
     <label
       >Payee<select name="payee" [(ngModel)]="payeeId">
         @for (p of payees; track p.id) {
@@ -72,7 +79,7 @@
           <tbody>
           @for (member of group.rows; track member.id) {
             <tr><td><label class="identity"><input type="checkbox" [disabled]="busy()" [checked]="releases().has(member.id)" (change)="select([member], $any($event.target).checked, true)">
-            <span>{{member.description}}<small>{{member.id}} ? {{member.lines ? 'Claims' : 'Manual'}}</small></span></label></td>
+            <span>{{member.description}}<small>{{member.id}} &middot; {{voucherType(member.voucherTypeId).name}}</small></span></label></td>
             <td>{{payee(member.payeeId).name}}</td><td>{{payee(member.payeeId).method}}</td><td>{{member.amountCents/100 | currency}}</td></tr>
           }
           </tbody>
@@ -119,7 +126,7 @@
                   (change)="select([row], $any($event.target).checked)"
                 />}
                 <div>
-                  <strong>{{row.description}}</strong><small>{{row.id}} ? {{row.lines ? 'Claims' : 'Manual'}}</small>
+                  <strong>{{row.description}}</strong><small>{{row.id}} &middot; {{voucherType(row.voucherTypeId).name}}</small>
                 </div>
               </div>
             </td>
@@ -131,6 +138,7 @@
             <td>{{row.amountCents/100 | currency}}</td>
             <td>{{active(row) ? 'Paid' : 'Posted'}}</td>
             <td>
+              @if (stage() === 'open') { <app-voucher-analytics [voucher]="row" /> }
               @if (active(row); as payment) {
               <button matButton (click)="download(row,payment)">
                 Download {{payment.method}}
@@ -138,10 +146,12 @@
               <button matButton [disabled]="busy()" (click)="confirmVoid(row)">
                 Void payment
               </button>
-              } @else if (!row.lines && !row.deleted && !row.batchId) {
+              } @else if (stage() === 'open') {
+              @if (!row.lines) {
               <button matButton [disabled]="busy()" (click)="edit(row)">
-                Edit</button
-              ><button matButton [disabled]="busy()" (click)="remove(row)">
+                Edit</button>
+              }
+              <button matButton [disabled]="busy()" (click)="remove(row)">
                 Delete
               </button>
               }
@@ -162,7 +172,7 @@
               <p>
                 Issued {{p.method}} &middot; {{p.amountCents/100 | currency}} to
                 {{p.recipient}} &middot; {{p.issuedAt | date:'medium'}}<small
-                  >Payment {{p.id}} @if (p.batchId) { &middot; Batch {{p.batchId}} }</small
+                  >{{voucherType(p.voucherTypeId).name}} &middot; Payment {{p.id}} @if (p.batchId) { &middot; Batch {{p.batchId}} }</small
                 >
               </p>
               @if (p.voidedAt) {

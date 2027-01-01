@@ -1,4 +1,4 @@
-import { Invoice, identify } from '../models/invoice';
+import { Invoice, identify, validateDetails } from '../models/invoice';
 import { prepare, protectedClaim, cleared } from '../models/ledger';
 import invoices from '../../../../public/data/invoices.json';
 import { Injectable } from '@angular/core';
@@ -10,7 +10,14 @@ import capitation from '../../../../public/data/capitation-revenue.json';
 import { Plan, QueueTask, WorkflowState, WorkItem } from '../models/workflow';
 import { ages, definitions, healthPlans, validDate, validItem } from '../../workflow';
 
-const datasetVersion = 8;
+const datasetVersion = 9;
+
+function seedInvoices(): Invoice[] {
+  return invoices.map(i => {
+    validateDetails(i);
+    return { ...i, revision: 1, deleted: false, payments: [] };
+  });
+}
 export const seedTasks: QueueTask[] = tasks;
 
 function validateTaskSeeds() {
@@ -76,9 +83,7 @@ export class WorkflowRepository {
       await this.records.where('queueId').startsWith('claim-').delete();
       await this.records.bulkAdd(claims.map(prepare));
       await this.invoices.clear();
-      await this.invoices.bulkAdd(
-        invoices.map((i) => ({ ...i, revision: 1, deleted: false, payments: [] })),
-      );
+      await this.invoices.bulkAdd(seedInvoices());
     });
   }
   private async legacy() {
@@ -174,7 +179,7 @@ export class WorkflowRepository {
                   : Math.abs(source.paymentReceivedCents);
               if (!validItem(item)) throw new Error('Invalid receipt');
             });
-        } else if (![5, 6, 7].includes(version.version) && version.version !== datasetVersion)
+        } else if (![5, 6, 7, 8].includes(version.version) && version.version !== datasetVersion)
           throw new Error('Dataset update requires reset');
         if (!reset && version && [4, 5, 6].includes(version.version)) {
           await this.records
@@ -189,21 +194,30 @@ export class WorkflowRepository {
               item.paymentAmountCents = source.paymentAmountCents;
             });
         }
+        const prepareRecords = reset || !version || version.version < 8;
         if (reset || version?.version !== datasetVersion) {
-          validateTaskSeeds();
-          const existing = new Set(await this.tasks.toCollection().primaryKeys());
-          await this.tasks.bulkAdd(seedTasks.filter((task) => !existing.has(task.id)));
+          if (prepareRecords) {
+            validateTaskSeeds();
+            const existing = new Set(await this.tasks.toCollection().primaryKeys());
+            await this.tasks.bulkAdd(seedTasks.filter((task) => !existing.has(task.id)));
+          }
           await metadata.put({ key: 'dataset', version: datasetVersion });
         }
         if (reset || !(await metadata.get('linked'))) {
           await this.invoices.clear();
-          await this.invoices.bulkAdd(
-            previousInvoices ??
-              invoices.map((i) => ({ ...i, revision: 1, deleted: false, payments: [] })),
-          );
+          await this.invoices.bulkAdd(previousInvoices ?? seedInvoices());
           await metadata.put({ key: 'linked', version: 1 });
         }
         if (reset || version?.version !== datasetVersion) {
+          await this.invoices.toCollection().modify(row => {
+            const sample = invoices.find(i => i.id === row.id && i.description === row.description);
+            row.voucherTypeId ??= row.lines ? 'claims' : sample?.voucherTypeId ?? 'other';
+            for (const payment of row.payments)
+              payment.voucherTypeId ??= row.lines ? 'claims' :
+                payment.description === sample?.description ? sample.voucherTypeId : 'other';
+          });
+        }
+        if (prepareRecords) {
           const records = await this.records.toArray();
           await this.records.bulkPut(
             records.map((item) =>

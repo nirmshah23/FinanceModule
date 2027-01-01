@@ -2,17 +2,23 @@
 
 Open Finance Ledger after Claims. Available Claims, Draft Vouchers and Posted Vouchers show counts, positive and negative totals and signed net amounts. All activity is simulated in the browser.
 
+In the standalone Finance-Workflow.html demo, a fresh browser profile shows 49 available claims. Reloading restores saved claims and voucher reservations from browser storage.
+
 ## Selection and drafts
 
 Ready to Pay creates one ledger entry per claim. A zero-dollar claim instead goes straight to Remittance Ready. Moving an unreserved Ready to Pay claim out of that category deletes its ledger entry. Returning it creates a fresh entry with its claim Received Date.
 
-Filter by claim number, payee, plan, Received Date range, sign or status. Select all covers filtered rows. Hidden selections still contribute to the selection summary. Clear selection releases checkbox selections. Include available recoveries adds other available negatives for selected payees. Selection always uses the entire outstanding amount.
+Cut-off Date limits Available Claims, its totals and available recoveries to claims received on or before that date. Setting it deselects later claims. Clear filters restores the full list without reselecting them.
 
-Create vouchers previews one new draft per Payee ID across plans. Each draft reserves its claims exclusively. To extend a draft, choose Add claims, select matching claims and apply Add to existing voucher. Expand the voucher number to inspect lines or remove a claim. Removing the last claim deletes the draft. Deleting a draft releases every claim. Sequential claim voucher numbers survive unposting and are never reused.
+Further filter by claim number, payee, plan, Received from, sign or status. The Available Claims card counts matching rows and totals their outstanding balances. Select all covers filtered rows. Hidden selections still contribute to the selection summary. Clear selection releases checkbox selections. Include available recoveries adds other available negatives for selected payees. Selection always uses the entire outstanding amount.
+
+Create vouchers previews one new draft per Payee ID across plans. Each draft reserves its claims exclusively. Add claims, Post and Delete occupy aligned columns across draft rows. To extend a draft, choose Add claims, select matching claims and apply Add to existing voucher. Expand the voucher number to inspect lines or remove a claim. Removing the last claim deletes the draft. Deleting a draft releases every claim. Sequential claim voucher numbers stay the same when a voucher returns to drafts and are never reused.
 
 ## Posting and settlement
 
-Post individually or select multiple drafts. Confirmation reports disbursements, final automatic settlements and unrecovered balances. Negative-only drafts are excluded. Posting puts claims in Cleared. Posted positive vouchers enter [Voucher Processing](payment-processing.md) and settle when paid. Unpost an unpaid, unbatched voucher to restore its pre-posting claim categories and draft reservation.
+Use [Analytics](payment-processing.md#payee-analytics) on any posted voucher to compare its net amount with payments to the same payee.
+
+Post individually or select multiple drafts. Confirmation reports disbursements, final automatic settlements and unrecovered balances. Negative-only drafts are excluded. Posting puts claims in Cleared. Posted positive vouchers enter [Voucher Processing](payment-processing.md) and settle when paid. In either Posted Vouchers list, select Delete on an unpaid, unbatched claim voucher to return it to Draft Vouchers. This restores the pre-posting claim categories and keeps the claims reserved. Delete the draft to release them.
 
 For a zero or negative net, posting is final. Payment Date is the posting date for the voucher and fully settled claims. No payment reference, transfer date, check or ACH is generated. Dates of simulated financial actions use the UTC calendar date. Payment Due Date stays independent in Claims.
 
@@ -24,7 +30,7 @@ On fresh data or after a confirmed reset, select these claim numbers.
 
 - CL-5-0001 and CL-5-0008 at Elm Ridge Labs net to zero.
 - CL-5-0002, CL-5-0009, CL-5-0016 and CL-5-0023 at Silver Brook Hospital apply $150 against $230 of recoveries. CL-5-0009 returns with -$80 available. Include it with another positive Silver Brook claim to continue recovery.
-- CL-5-0003 produces an ACH voucher. CL-5-0005 produces a check voucher. Pay a batch, void a payment, then unpost and repost the reopened voucher.
+- CL-5-0003 produces an ACH voucher. CL-5-0005 produces a check voucher. Pay a batch, void a payment, then select Delete on the reopened voucher and post it again from drafts.
 
 ## Storage and upgrades
 

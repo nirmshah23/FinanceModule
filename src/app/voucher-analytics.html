@@ -1,0 +1,54 @@
+﻿<button matButton (click)="open(panel)" aria-haspopup="dialog">Analytics</button>
+<dialog #panel aria-label="Voucher analytics">
+  @if (panel.open) {
+    <header>
+      <div><small>Voucher analytics</small><h2>{{payee(voucher().payeeId).name}}</h2></div>
+      <button matButton (click)="panel.close()" autofocus>Close</button>
+    </header>
+    @if (report(); as data) {
+      <div class="selected">
+        <span>Selected voucher <b>{{voucher().id}}</b></span>
+        <strong>{{voucher().amountCents / 100 | currency}}</strong>
+        <b [class.alert]="data.status.endsWith('outlier')">{{data.status}}</b>
+      </div>
+      @if (data.rows.length) {
+        <div class="stats">
+          <div>Paid vouchers<b>{{data.rows.length}}</b></div>
+          <div>Mean<b>{{data.mean / 100 | currency}}</b></div>
+          <div>Standard deviation<b>{{data.deviation / 100 | currency}}</b></div>
+          @if (data.deviation) {
+            <div>Expected range (±3σ)<b>{{data.low / 100 | currency}} to {{data.high / 100 | currency}}</b></div>
+          }
+        </div>
+        <p>{{data.deviation ? 'Amounts more than 3 standard deviations from the mean are flagged.' : 'At least two different paid amounts are needed to flag outliers.'}}
+          Excludes the selected voucher and voided payments.</p>
+        <header>
+          <h3>Payment history</h3>
+          <label><input type="checkbox" [checked]="flaggedOnly()" (change)="flaggedOnly.set(!flaggedOnly())">
+            Outliers only ({{data.outliers.length}})</label>
+        </header>
+        <div class="scroll" tabindex="0" role="region" aria-label="Past paid vouchers">
+          <table>
+            <thead><tr><th>Payment date</th><th>Voucher</th><th>Type</th><th>Method</th><th>Amount</th><th>Assessment</th></tr></thead>
+            <tbody>
+              @for (row of flaggedOnly() ? data.outliers : data.rows; track row.id) {
+                <tr>
+                  <td>{{row.date | date:'mediumDate'}}</td><td>{{row.id}}</td>
+                  <td>{{row.type}}</td><td>{{row.method}}</td>
+                  <td>{{row.amountCents / 100 | currency}}</td>
+                  <td><b [class.alert]="row.status.endsWith('outlier')">{{row.status}}</b></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="6">No historical outliers.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p>No previous paid vouchers for this payee. Outlier analysis is unavailable.</p>
+      }
+    } @else {
+      <p role="status">{{error() ? 'Could not load paid vouchers. Close and try again.' : 'Loading paid vouchers…'}}</p>
+    }
+  }
+</dialog>

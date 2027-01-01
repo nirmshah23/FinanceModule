@@ -1,0 +1,7 @@
+[
+  {"id":"claims","name":"Claims"},
+  {"id":"other","name":"Other services"},
+  {"id":"care","name":"Care coordination"},
+  {"id":"transport","name":"Transportation"},
+  {"id":"lab","name":"Laboratory"}
+]

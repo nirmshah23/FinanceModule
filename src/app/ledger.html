@@ -25,9 +25,9 @@
   @if (tab() === 'available') {
     <section>
       <div class="tools">
-        @for (f of ['id', 'payee', 'from', 'to']; track f) {
+        @for (f of ['id', 'payee', 'from', 'cutoff']; track f) {
           <label
-            >{{ ['Claim Number', 'Payee', 'Received from', 'Received through'][$index]
+            >{{ ['Claim Number', 'Payee', 'Received from', 'Cut-off Date'][$index]
             }}<input
               [type]="$index < 2 ? 'search' : 'date'"
               [ngModel]="filters()[f] || ''"
@@ -190,7 +190,7 @@
       }
       @for (i of draft ? drafts() : posted(); track i.id) {
         <article>
-          <div class="row">
+          <div class="row" [class.draft-row]="draft">
             @if (draft) {
               <input
                 type="checkbox"
@@ -233,11 +233,12 @@
               <button
                 matButton
                 [disabled]="busy()"
-                (click)="run('unpost', [i], [], 'Return ' + i.id + ' to drafts?')"
+                (click)="run('unpost', [i], [], 'Delete the posting for ' + i.id + '? The voucher will return to Draft Vouchers with its claims still reserved.')"
               >
-                Unpost
+                Delete
               </button>
             }
+            @if (!draft) { <app-voucher-analytics [voucher]="i" /> }
             @if (i.paid) {
               <div>
                 Paid {{ i.paid
