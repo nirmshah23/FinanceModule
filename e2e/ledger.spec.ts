@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-test('post a partial recovery and pay and void a positive invoice', async ({ page }) => {
+test('post a partial recovery and pay and void a positive voucher', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   page.on('dialog', (dialog) => dialog.accept());
   await page.goto('/#/ledger');
@@ -12,15 +12,15 @@ test('post a partial recovery and pay and void a positive invoice', async ({ pag
   await expect(page.getByText('Available Claims (49)')).toBeVisible();
   for (const id of ['0002', '0009', '0016', '0023', '0003'])
     await page.getByLabel('Select CL-5-' + id).check();
-  await button('Create invoices').click();
-  await go('Draft Invoices');
+  await button('Create vouchers').click();
+  await go('Draft Vouchers');
   await expect(page.locator('article')).toHaveCount(2);
   for (const box of await page.locator('article input').all()) await box.check();
   await button('Post selected (2)').click();
-  await expect(page.getByText('Invoices posted.')).toBeVisible();
+  await expect(page.getByText('Vouchers posted.')).toBeVisible();
   await go('Available Claims');
   await expect(page.getByRole('row').filter({ hasText: 'CL-5-0009' })).toContainText('-$80.00');
-  await go('Invoice Processing');
+  await go('Voucher Processing');
   const row = page.getByRole('row').filter({ hasText: 'Clover Hill Pediatrics' }).first();
   await row.getByRole('checkbox').check();
   await button('Create batch').click();
@@ -29,17 +29,17 @@ test('post a partial recovery and pay and void a positive invoice', async ({ pag
   await go('Issued payments');
   await button('Void payment').click();
   await go('Finance Ledger');
-  await go('Posted Invoices');
+  await go('Posted Vouchers');
   await button('Unpost').click();
-  await expect(page.getByText('Invoice returned to drafts.')).toBeVisible();
+  await expect(page.getByText('Voucher returned to drafts.')).toBeVisible();
   await page.reload();
-  await go('Draft Invoices');
+  await go('Draft Vouchers');
   await button('Delete').click();
   await expect(page.getByText('Draft deleted.')).toBeVisible();
   await go('Available Claims');
   await expect(page.getByLabel('Select CL-5-0003')).toBeVisible();
 });
-test('filter, extend a draft and settle a zero invoice without payment', async ({ page }) => {
+test('filter, extend a draft and settle a zero voucher without payment', async ({ page }) => {
   page.on('dialog', (d) => d.accept());
   await page.goto('/#/ledger');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
@@ -58,21 +58,21 @@ test('filter, extend a draft and settle a zero invoice without payment', async (
   await page.keyboard.press('Space');
   await button('Clear filters').click();
   await expect(page.getByLabel('Select CL-5-0001')).toBeChecked();
-  await button('Create invoices').click();
-  await expect(page.getByText('Draft invoices created.')).toBeVisible();
-  await view('Draft Invoices');
+  await button('Create vouchers').click();
+  await expect(page.getByText('Draft vouchers created.')).toBeVisible();
+  await view('Draft Vouchers');
   await button('Add claims').click();
   await page.getByLabel('Select CL-5-0008').check();
-  await button('Add to existing invoice').click();
+  await button('Add to existing voucher').click();
   await expect(page.getByText('Claims added.')).toBeVisible();
-  await view('Draft Invoices');
+  await view('Draft Vouchers');
   await page.getByRole('button', { name: /INV-/ }).click();
   await expect(page.locator('tbody tr')).toHaveCount(2);
   await button('Post').click();
-  await expect(page.getByText('Invoices posted.')).toBeVisible();
-  await view('Posted Invoices');
+  await expect(page.getByText('Vouchers posted.')).toBeVisible();
+  await view('Posted Vouchers');
   await expect(page.locator('article')).toContainText('No disbursement');
-  await view('Invoice Processing');
+  await view('Voucher Processing');
   await expect(page.locator('tbody input')).toHaveCount(3);
 });
 
@@ -89,8 +89,8 @@ test('a ready claim enters the ledger and draft reservation locks its editor', a
   await expect(page.locator('tbody tr').first()).toContainText('CL-1-0001');
   await page.getByLabel('Select CL-1-0001').check();
   page.once('dialog', (d) => d.accept());
-  await page.getByRole('button', { name: 'Create invoices' }).click();
-  await expect(page.getByText('Draft invoices created.')).toBeVisible();
+  await page.getByRole('button', { name: 'Create vouchers' }).click();
+  await expect(page.getByText('Draft vouchers created.')).toBeVisible();
   await page.getByRole('link', { name: 'Claims', exact: true }).click();
   await edit.click();
   await expect(dialog.getByLabel('Received Date')).toBeDisabled();

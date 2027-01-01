@@ -52,7 +52,7 @@ it('withdraws an available claim and creates a fresh entry without changing its 
   expect(again.ledger?.balance).toBe(c.paymentAmountCents);
   expect(prepare({ ...again, paymentAmountCents: 0 }).queueId).toBe('claim-6');
 });
-it('reserves once, rejects stale edits and settles a zero invoice without payment', async () => {
+it('reserves once, rejects stale edits and settles a zero voucher without payment', async () => {
   const repo = TestBed.inject(InvoiceRepository);
   const service = TestBed.inject(WorkflowService);
   const claims = ['CL-5-0001', 'CL-5-0008'].map((id) => service.item(id) as Claim);
@@ -97,7 +97,7 @@ it('restores the prior signed balances on void, including a partial recovery car
   expect(reversed.claims.map((c) => c.ledger.balance)).toEqual([25000, -2000]);
   expect(reversed.invoice.settlements[0].reversed).toBe('2026-12-02');
 });
-it('imports the legacy invoice database once with revisions and batch membership intact', async () => {
+it('imports the legacy voucher database once with revisions and batch membership intact', async () => {
   const store = TestBed.inject(WorkflowRepository);
   const legacy = new Dexie('finance-payment-processing');
   legacy.version(1).stores({ invoices: 'id', metadata: 'key' });
@@ -117,7 +117,7 @@ it('imports the legacy invoice database once with revisions and batch membership
   }
 });
 
-it('rolls back bulk posting if a negative-only invoice reaches the repository', async () => {
+it('rolls back bulk posting if a negative-only voucher reaches the repository', async () => {
   const repo = TestBed.inject(InvoiceRepository);
   const service = TestBed.inject(WorkflowService);
   const claims = ['CL-5-0001', 'CL-5-0009'].map((id) => service.item(id) as Claim);

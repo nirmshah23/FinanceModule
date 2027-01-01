@@ -25,10 +25,10 @@ export class InvoiceService {
   }
   private requireOpen(row: Invoice) {
     if (row.batchId || row.deleted || activePayment(row))
-      throw new Error("This invoice is unavailable for payment or editing.");
+      throw new Error("This voucher is unavailable for payment or editing.");
   }
   save(details: InvoiceDetails, row?: Invoice) {
-    if(row?.lines) throw Error('Manage this invoice in Finance Ledger.');
+    if(row?.lines) throw Error('Manage this voucher in Finance Ledger.');
     if (row) this.requireOpen(row);
     return this.commit([
       {
@@ -43,7 +43,7 @@ export class InvoiceService {
     ]);
   }
   remove(row: Invoice) {
-    if(row.lines)throw Error('Manage this invoice in Finance Ledger.');
+    if(row.lines)throw Error('Manage this voucher in Finance Ledger.');
     this.requireOpen(row);
     return this.commit([{ ...row, deleted: true }]);
   }

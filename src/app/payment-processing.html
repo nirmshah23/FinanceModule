@@ -1,7 +1,7 @@
 <main>
   <header>
     <div>
-      <h2>Invoice Processing</h2>
+      <h2>Voucher Processing</h2>
     </div>
     @if (stage() === 'open') {
     <button
@@ -9,19 +9,19 @@
       [disabled]="!ready() || busy()"
       (click)="edit()"
     >
-      Create invoice
+      Create voucher
     </button>
     }
   </header>
-  <nav aria-label="Invoice processing steps">
-    <a routerLink="/payment-processing" [attr.aria-current]="stage() === 'open' ? 'page' : null">Open invoices ({{open().length}})</a>
+  <nav aria-label="Voucher processing steps">
+    <a routerLink="/payment-processing" [attr.aria-current]="stage() === 'open' ? 'page' : null">Posted Vouchers ({{open().length}})</a>
     <a routerLink="/payment-processing" [queryParams]="{step:'pending'}" [attr.aria-current]="stage() === 'pending' ? 'page' : null">Pending batches ({{groups().length}})</a>
     <a routerLink="/payment-processing" [queryParams]="{step:'issued'}" [attr.aria-current]="stage() === 'issued' ? 'page' : null">Issued payments ({{issued().length}})</a>
   </nav>
   <p role="status">{{message()}}</p>
   @if (stage() === 'open' && editor() !== undefined) {
   <form (ngSubmit)="save()">
-    <h3>{{editor() ? 'Edit invoice' : 'Create invoice'}}</h3>
+    <h3>{{editor() ? 'Edit voucher' : 'Create voucher'}}</h3>
     <label
       >Description<input
         autofocus
@@ -46,7 +46,7 @@
         [(ngModel)]="amount"
     /></label>
     <div>
-      <button matButton="filled" [disabled]="busy()">Save invoice</button
+      <button matButton="filled" [disabled]="busy()">Save voucher</button
       ><button matButton type="button" (click)="editor.set(undefined)">
         Cancel
       </button>
@@ -57,7 +57,7 @@
     @for (group of groups(); track group.id) {
       <section>
         <div class="batch">
-          <strong>Batch {{group.id.slice(0,8)}} &middot; {{group.rows.length}} {{group.rows.length === 1 ? 'invoice' : 'invoices'}} &middot; {{group.totalCents/100 | currency}}</strong>
+          <strong>Batch {{group.id.slice(0,8)}} &middot; {{group.rows.length}} {{group.rows.length === 1 ? 'voucher' : 'vouchers'}} &middot; {{group.totalCents/100 | currency}}</strong>
           <div>
             <button matButton [disabled]="busy()" (click)="deleteBatch(group.id)">Delete batch</button>
             <button matButton="filled" [disabled]="busy() || group.marked > 0" (click)="payBatch(group.id)">Pay batch</button>
@@ -68,7 +68,7 @@
           <button matButton="outlined" [disabled]="busy() || !group.marked" (click)="release(group.id, group.rows)">Release selected ({{group.marked}})</button>
         </div>
         <table>
-          <thead><tr><th>Invoice</th><th>Payee</th><th>Method</th><th>Amount</th></tr></thead>
+          <thead><tr><th>Voucher</th><th>Payee</th><th>Method</th><th>Amount</th></tr></thead>
           <tbody>
           @for (member of group.rows; track member.id) {
             <tr><td><label class="identity"><input type="checkbox" [disabled]="busy()" [checked]="releases().has(member.id)" (change)="select([member], $any($event.target).checked, true)">
@@ -78,7 +78,7 @@
           </tbody>
         </table>
       </section>
-    } @empty {<p>No pending batches. Create a batch from Open invoices.</p>}
+    } @empty {<p>No pending batches. Create a batch from Posted Vouchers.</p>}
   } @else {
   <section>
     @if (stage() === 'open') {
@@ -100,7 +100,7 @@
       <table>
         <thead>
           <tr>
-            <th>Invoice</th>
+            <th>Voucher</th>
             <th>Payee / method</th>
             <th>Amount</th>
             <th>Status</th>
@@ -129,7 +129,7 @@
               >
             </td>
             <td>{{row.amountCents/100 | currency}}</td>
-            <td>{{active(row) ? 'Paid' : 'Open'}}</td>
+            <td>{{active(row) ? 'Paid' : 'Posted'}}</td>
             <td>
               @if (active(row); as payment) {
               <button matButton (click)="download(row,payment)">
@@ -178,7 +178,7 @@
           } } @empty {
           <tr>
             <td colspan="5">
-              {{ready() ? (stage() === 'issued' ? 'No issued payments.' : 'No open invoices.') : 'Waiting for invoice
+              {{ready() ? (stage() === 'issued' ? 'No issued payments.' : 'No posted vouchers.') : 'Waiting for voucher
               data.'}}
             </td>
           </tr>
@@ -189,6 +189,6 @@
   </section>
   }
   <button matButton [disabled]="busy()" (click)="reset()">
-    Reset invoice demo data
+    Reset voucher demo data
   </button>
 </main>

@@ -2,7 +2,7 @@
 
 ## Design domain services as API contracts
 
-- Follow REST API conventions for public domain methods. Model operations around resources, such as listing invoices or retrieving an invoice by ID. Keep execution local to the browser as specified in the [browser data architecture](data-architecture.md).
+- Follow REST API conventions for public domain methods. Model operations around resources, such as listing vouchers or retrieving a voucher by ID. Keep execution local to the browser as specified in the [browser data architecture](data-architecture.md).
 - Return `Observable<T>` by default. Use `Promise<T>` where appropriate for a single asynchronous result. Never return synchronous values from public domain operations.
 - Use strongly typed, JSON-serializable request and response data transfer objects (DTOs). Keep Angular objects, including `FormGroup` instances, DOM elements and class instances with methods out of service payloads.
 - Consumers must handle asynchronous completion, loading states and error responses.

@@ -2,7 +2,7 @@
 <form ngNativeValidate (ngSubmit)="save()">
   <mat-dialog-content>
     @if (locked) {
-      <p>Invoice-linked claim fields are locked.</p>
+      <p>Voucher-linked claim fields are locked.</p>
     }
     <p>
       {{ workflow.fields.identifier }} <strong>{{ item.id }}</strong>

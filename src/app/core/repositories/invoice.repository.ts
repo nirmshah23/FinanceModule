@@ -22,7 +22,7 @@ export class InvoiceRepository {
   private async check(row: Invoice) {
     const current = await this.rows.get(row.id);
     if ((current?.revision ?? 0) !== row.revision)
-      throw Error('Invoices changed. Refresh and review the selection.');
+      throw Error('Vouchers changed. Refresh and review the selection.');
     return current;
   }
   async commit(rows: Invoice[]) {
@@ -39,7 +39,7 @@ export class InvoiceRepository {
             row.amountCents !== old.amountCents ||
             row.payeeId !== old.payeeId
           )
-            throw Error('Invalid claim invoice change.');
+            throw Error('Invalid claim voucher change.');
           const before = activePayment(old),
             after = activePayment(row);
           next = { ...old, batchId: row.batchId, payments: row.payments };
@@ -108,10 +108,10 @@ export class InvoiceRepository {
             current.paid ||
             !!current.posted !== (op === 'unpost')
           )
-            throw Error('Invoice unavailable.');
+            throw Error('Voucher unavailable.');
           work.push(current);
         }
-      if (!work.length) throw Error('Select claims or invoices first.');
+      if (!work.length) throw Error('Select claims or vouchers first.');
       for (let row of work) {
         let lines = row.lines!;
         if (op === 'add' || op === 'create') {

@@ -89,7 +89,7 @@ export class PaymentProcessing {
     void this.run(async () => {
       await this.service.release(id, this.releases());
       this.select(rows, false, true);
-    }, 'Released invoices are available in Open invoices.');
+    }, 'Released vouchers are available in Posted Vouchers.');
   }
   edit(row?: Invoice) {
     this.description = row?.description ?? "";
@@ -111,7 +111,7 @@ export class PaymentProcessing {
         this.editor() ?? undefined,
       );
       this.editor.set(undefined);
-    }, "Invoice saved.");
+    }, "Voucher saved.");
   }
   createBatch() {
     const rows = this.batch();
@@ -125,35 +125,35 @@ export class PaymentProcessing {
     void this.run(() => this.service.issue(id), "Batch paid. Downloads are available in Issued payments.");
   }
   deleteBatch(id: string) {
-    if (confirm("Delete this batch and release all its invoices for selection?"))
-      void this.run(() => this.service.deleteBatch(id), "Batch deleted. Invoices are available for selection.");
+    if (confirm("Delete this batch and release all its vouchers for selection?"))
+      void this.run(() => this.service.deleteBatch(id), "Batch deleted. Vouchers are available for selection.");
   }
   remove(row: Invoice) {
     if (
       confirm(
-        "Delete this invoice? It will disappear from Invoice Processing.",
+        "Delete this voucher? It will disappear from Voucher Processing.",
       )
     )
       void this.run(async () => {
         await this.service.remove(row);
         if (this.selected().has(row.id)) this.select([row], false);
-      }, "Invoice deleted.");
+      }, "Voucher deleted.");
   }
   confirmVoid(row: Invoice) {
     if (
       confirm(
-        "Void this payment and return the invoice to Open invoices?",
+        "Void this payment and return the voucher to Posted Vouchers?",
       )
     )
       void this.run(
         () => this.service.voidPayment(row),
-        "Payment voided. Invoice is open.",
+        "Payment voided. Voucher returned to Posted Vouchers.",
       );
   }
   reset() {
     if (
       confirm(
-        "Reset all demo claims, ledger, invoices, batches, and payments?",
+        "Reset all demo claims, ledger, vouchers, batches, and payments?",
       )
     )
       void this.run(async () => {
@@ -163,7 +163,7 @@ export class PaymentProcessing {
         this.editor.set(undefined);
         this.history.set("");
         this.releases.set(new Set());
-      }, "Sample invoices restored.");
+      }, "Sample vouchers restored.");
   }
   download(row: Invoice, p: Payment) {
     const amount = (p.amountCents / 100).toFixed(2);
@@ -176,10 +176,10 @@ export class PaymentProcessing {
           "Amount: USD " + amount,
           "Date: " + p.issuedAt,
           "Check reference: " + p.id,
-          "Invoice: " + row.id,
+          "Voucher: " + row.id,
           "Memo: " + p.description,
         ].join("\r\n")
-      : "Record type,Payment reference,Invoice,Payee,Amount USD,Issued at\r\n" +
+      : "Record type,Payment reference,Voucher,Payee,Amount USD,Issued at\r\n" +
         [
           "SIMULATED ACH CREDIT",
           p.id,

@@ -43,7 +43,7 @@ class FinanceService
 }
 const factory = () => inject(FinanceService);
 export const LEDGER = new InjectionToken<LedgerService>('Ledger', { factory });
-export const CLAIM_INVOICES = new InjectionToken<ClaimInvoiceService>('Claim invoices', {
+export const CLAIM_INVOICES = new InjectionToken<ClaimInvoiceService>('Claim vouchers', {
   factory,
 });
 export const PAYEES = new InjectionToken<PayeeService>('Payees', { factory });

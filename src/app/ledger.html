@@ -85,11 +85,11 @@
               <option [value]="i.id">{{ i.id }}</option>
             }</select
           ><button matButton [disabled]="!target || busy()" (click)="add()">
-            Add to existing invoice
+            Add to existing voucher
           </button>
         }
         <button matButton="filled" [disabled]="busy() || !selected().length" (click)="create()">
-          Create invoices
+          Create vouchers
         </button>
       </div>
       <div class="scroll">
@@ -205,7 +205,7 @@
             <div class="grow">
               <b>{{ name(i.payeeId) }}</b><small
                 >{{ i.lines!.length }} claims ·
-                {{ draft ? 'Draft' : i.paid ? 'Paid' : i.batchId ? 'Pending batch' : 'Open' }}
+                {{ draft ? 'Draft' : i.paid ? 'Paid' : i.batchId ? 'Pending batch' : 'Posted' }}
                 {{ i.posted ? ' ? Posted ' + i.posted : '' }}</small
               >
             </div>
@@ -258,7 +258,7 @@
                     <th>Claim</th>
                     <th>Received</th>
                     <th>Health Plan</th>
-                    <th>Invoiced</th>
+                    <th>Voucher amount</th>
                     <th>Current balance</th>
                     <th>Status</th>
                   </tr>
@@ -311,7 +311,7 @@
           }
         </article>
       } @empty {
-        <p>No {{ draft ? 'draft' : 'posted' }} invoices.</p>
+        <p>No {{ draft ? 'draft' : 'posted' }} vouchers.</p>
       }
     </section>
   }

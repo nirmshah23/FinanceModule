@@ -273,7 +273,7 @@ export class WorkflowRepository {
               'queueId',
             ] as const;
             if (keys.some((k) => old[k] !== item[k]))
-              throw Error('Invoice-linked claim fields are locked.');
+              throw Error('Voucher-linked claim fields are locked.');
           }
           updated.push(prepare({ ...item, ledger: old.ledger, transitions: old.transitions }));
         } else updated.push(item);

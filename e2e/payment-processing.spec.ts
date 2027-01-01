@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('process a mixed batch, download, void and retain invoice history', async ({page}) => {
+test('process a mixed batch, download, void and retain voucher history', async ({page}) => {
   await page.setViewportSize({width:1024,height:768});
   await page.goto('/#/payment-processing');
   const step = (name:string) => page.getByRole('link',{name}).click();
@@ -38,7 +38,7 @@ test('process a mixed batch, download, void and retain invoice history', async (
   }
   page.on('dialog',dialog=>dialog.accept());
   await first.getByRole('button',{name:'Void payment'}).click();
-  await step('Open invoices');
+  await step('Posted Vouchers');
   await first.getByRole('checkbox').check();
   await page.getByRole('button',{name:'Create batch'}).click();
   await step('Pending batches');
@@ -49,10 +49,10 @@ test('process a mixed batch, download, void and retain invoice history', async (
   await expect(page.getByText('Issued ACH')).toHaveCount(2);
   await expect(page.getByText('Voided ACH')).toHaveCount(1);
   await first.getByRole('button',{name:'Void payment'}).click();
-  await step('Open invoices');
+  await step('Posted Vouchers');
   await first.getByRole('button',{name:'Delete'}).click();
   await expect(first).toHaveCount(0);
-  await page.getByRole('button',{name:'Reset invoice demo data'}).click();
+  await page.getByRole('button',{name:'Reset voucher demo data'}).click();
   await expect(first.getByRole('checkbox')).toBeVisible();
   await all.check();
   await page.getByText('Create batch').click();
@@ -67,6 +67,6 @@ test('process a mixed batch, download, void and retain invoice history', async (
   await releaseAll.check();
   await page.getByText('Release selected (2)').click();
   await expect(page.getByText(/No pending batches/)).toBeVisible();
-  await step('Open invoices');
+  await step('Posted Vouchers');
   await expect(page.locator('tbody input')).toHaveCount(3);
 });

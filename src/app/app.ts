@@ -226,7 +226,7 @@ export class App {
   async reset() {
     if (
       !confirm(
-        'Restore demo items, ledger, invoices, payments and sample tasks? This removes your edits, goals, added tasks and arrivals in this browser.',
+        'Restore demo items, ledger, vouchers, payments and sample tasks? This removes your edits, goals, added tasks and arrivals in this browser.',
       )
     )
       return;

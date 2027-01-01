@@ -66,8 +66,8 @@ export class Ledger {
         label: 'Available Claims',
         values: this.available().map((c) => c.ledger!.balance),
       },
-      { key: 'drafts', label: 'Draft Invoices', values: this.drafts().map((i) => i.amountCents) },
-      { key: 'posted', label: 'Posted Invoices', values: this.posted().map((i) => i.amountCents) },
+      { key: 'drafts', label: 'Draft Vouchers', values: this.drafts().map((i) => i.amountCents) },
+      { key: 'posted', label: 'Posted Vouchers', values: this.posted().map((i) => i.amountCents) },
     ].map((t) => ({ ...t, ...totals(t.values) })),
   );
   shown = computed(() => {
@@ -154,12 +154,12 @@ export class Ledger {
       if (op)
         this.message.set(
           {
-            create: 'Draft invoices created.',
+            create: 'Draft vouchers created.',
             add: 'Claims added.',
             remove: 'Claim released.',
             delete: 'Draft deleted.',
-            post: 'Invoices posted.',
-            unpost: 'Invoice returned to drafts.',
+            post: 'Vouchers posted.',
+            unpost: 'Voucher returned to drafts.',
           }[op],
         );
     } catch (e) {
@@ -194,7 +194,7 @@ export class Ledger {
               : 'Automatic settlement'),
       );
     }
-    await this.run('create', [], claims, 'Create these draft invoices?\n\n' + preview.join('\n'));
+    await this.run('create', [], claims, 'Create these draft vouchers?\n\n' + preview.join('\n'));
   }
   add() {
     const row = this.matching().find((i) => i.id === this.target);
@@ -228,7 +228,7 @@ export class Ledger {
       [],
       'Post ' +
         valid.length +
-        ' invoices?\nPayments: ' +
+        ' vouchers?\nPayments: ' +
         n +
         ' for ' +
         money(t.positive) +
