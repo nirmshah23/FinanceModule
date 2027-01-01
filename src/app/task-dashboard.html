@@ -114,7 +114,7 @@
             {{ task.workflowName }} &middot; {{ task.owner?.name }} &middot; Reports to
             {{ task.owner?.manager }}
           </div>
-          <button mat-dialog-close class="title" (click)="openTasks.emit(task)">
+          <button mat-dialog-close class="title" [style.color]="task.title | taskTitleColor" (click)="openTasks.emit(task)">
             {{ task.title }}
           </button>
           <p>{{ task.description }}</p>

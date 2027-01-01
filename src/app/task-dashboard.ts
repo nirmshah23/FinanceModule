@@ -4,6 +4,7 @@ import { MatButton } from '@angular/material/button';
 import { MatDialog, MatDialogClose, MatDialogContent } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { WorkflowService } from './core/services/workflow.service';
+import { TaskTitleColorPipe } from './task-title-color.pipe';
 import { employees } from './employees';
 import { DashboardActions, downloadCounts } from './dashboard-actions';
 import { dueRanges, Metric, reportingDate } from './workflow';
@@ -23,7 +24,7 @@ function summary(id: string, name: string, team: string, tasks: TaskRow[]) {
 
 @Component({
   selector: 'app-task-dashboard',
-  imports: [DashboardActions, DatePipe, MatButton, MatDialogClose, MatDialogContent],
+  imports: [TaskTitleColorPipe, DashboardActions, DatePipe, MatButton, MatDialogClose, MatDialogContent],
   templateUrl: './task-dashboard.html',
   styleUrl: './task-dashboard.scss',
 })

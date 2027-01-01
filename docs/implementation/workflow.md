@@ -24,7 +24,7 @@ Select Open Tasks in the header or any table count, including zero or a total, t
 
 The Task header offers simulated sharing for the filtered count and CSV export of the visible assignee, team and due-date counts. Refresh rereads saved tasks from local browser storage while keeping both filters. It creates no tasks and leaves temporary changes in place if storage is unavailable.
 
-Open Tasks beside Goals for a category and age bucket, including Total. Each selection has its own task list. The read-only title captures the category, age, full count, saved target and Met or Not Met result when the task is added. The comparison uses the same direction as Goals. Without a saved target, the title shows `Goal: Not configured` and omits the result. Later changes to counts or goals leave saved titles intact.
+Open Tasks beside Goals for a category and age bucket, including Total. Each selection has its own task list. The read-only title captures the category, age, full count, saved target and Met or Not Met result when the task is added. The comparison uses the same direction as Goals. Without a saved target, the title shows `Goal: Not configured` and omits the result. The preview, saved titles and Task dashboard links use green for Met, red for Not Met and gray for unconfigured goals. Later changes to counts or goals leave saved titles intact.
 
 Enter a description, due date and employee. Reports To displays the employee's direct manager or No manager for the director. Select Add task to save locally. Task assignments are local to the browser. Open tasks appear first, ordered by due date. Mark as done keeps the task visible as Done.
 

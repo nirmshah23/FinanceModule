@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { Component, ViewEncapsulation } from '@angular/core';
 import { TaskDashboard } from './task-dashboard';
+import { TaskTitleColorPipe } from './task-title-color.pipe';
 import { Shell } from './shell';
 import { appConfig } from './app.config';
 import { WorkflowService } from './core/services/workflow.service';
@@ -342,6 +343,8 @@ it('keeps task titles and completion scoped to the original queue and age', asyn
   const original = (await repo.load()).tasks;
   const details = { description: 'Review payments', dueDate: '2027-01-02', assigneeId: 'E02' };
   expect(service.taskTitle('claim-1', 3)).toContain('Goal: Not configured');
+  const color = new TaskTitleColorPipe();
+  expect(color.transform(service.taskTitle('claim-1', 3))).toBe('var(--muted)');
   for (const invalid of [
     { description: ' ' },
     { dueDate: '2027-02-30' },
@@ -357,6 +360,8 @@ it('keeps task titles and completion scoped to the original queue and age', asyn
   expect(service.tasks('claim-2:3')).toEqual(original.filter((entry) => entry.key === 'claim-2:3'));
   await service.save(key, { goal: 0, direction: 'higher' });
   expect(service.taskTitle('claim-1', 3)).toMatch(/Goal: 0 \| Met$/);
+  expect(color.transform(service.taskTitle('claim-1', 3))).toBe('var(--green)');
+  expect(color.transform(task.title)).toBe('var(--red)');
   await service.removeGoal(key);
   expect((await repo.load()).tasks).toContainEqual(task);
   await service.completeTask(task.id);

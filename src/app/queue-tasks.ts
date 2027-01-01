@@ -3,13 +3,14 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
 import { WorkflowService } from './core/services/workflow.service';
+import { TaskTitleColorPipe } from './task-title-color.pipe';
 import { employees } from './employees';
 import { validDate } from './workflow';
 
 const emptyTask = { description: '', dueDate: '', assigneeId: '' };
 
 @Component({
-  imports: [DatePipe, FormField, MatButton],
+  imports: [TaskTitleColorPipe, DatePipe, FormField, MatButton],
   selector: 'app-queue-tasks',
   styleUrl: './queue-tasks.scss',
   templateUrl: './queue-tasks.html',

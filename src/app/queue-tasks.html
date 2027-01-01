@@ -1,6 +1,6 @@
 ﻿<h3>New task</h3>
 <form (submit)="create($event)">
-  <strong>{{ title() }}</strong>
+  <strong [style.color]="title() | taskTitleColor">{{ title() }}</strong>
   <label
     >Task description
     <textarea rows="2" [formField]="fields.description"></textarea>
@@ -24,7 +24,7 @@
 <h3>Tasks ({{ tasks().length }})</h3>
 @for (task of tasks(); track task.id) {
   <article>
-    <strong>{{ task.title }}</strong>
+    <strong [style.color]="task.title | taskTitleColor">{{ task.title }}</strong>
     <p>{{ task.description }}</p>
     <div>Assigned to {{ task.owner?.name }} &middot; Reports To {{ task.owner?.manager }}</div>
     <footer>
