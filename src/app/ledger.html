@@ -1,0 +1,318 @@
+﻿<main>
+  <header>
+    <div>
+      <small>FINANCE MANAGEMENT / SIMULATION</small>
+      <h2>Finance Ledger</h2>
+    </div>
+    <button matButton="outlined" [disabled]="busy()" (click)="run()">Refresh</button>
+  </header>
+  <nav aria-label="Ledger views">
+    @for (t of tabs(); track t.key) {
+      <a
+        routerLink="/ledger"
+        [queryParams]="{ tab: t.key }"
+        [attr.aria-current]="tab() === t.key ? 'page' : null"
+      >
+        <b>{{ t.label }} ({{ t.values.length }})</b><strong>{{ t.net / 100 | currency }}</strong>
+        <small
+          ><span>Positive {{ t.positive / 100 | currency }}</span
+          ><span>Negative {{ t.negative / 100 | currency }}</span></small
+        ></a
+      >
+    }
+  </nav>
+  <p role="status">{{ busy() ? 'Updating ledger…' : message() }}</p>
+  @if (tab() === 'available') {
+    <section>
+      <div class="tools">
+        @for (f of ['id', 'payee', 'from', 'to']; track f) {
+          <label
+            >{{ ['Claim Number', 'Payee', 'Received from', 'Received through'][$index]
+            }}<input
+              [type]="$index < 2 ? 'search' : 'date'"
+              [ngModel]="filters()[f] || ''"
+              (ngModelChange)="filter(f, $event)"
+          /></label>
+        }
+        <label
+          >Health Plan<select
+            [ngModel]="filters()['plan'] || ''"
+            (ngModelChange)="filter('plan', $event)"
+          >
+            <option value="">All plans</option>
+            @for (p of plans(); track p) {
+              <option>{{ p }}</option>
+            }
+          </select></label
+        >
+        <label
+          >Payable<select
+            [ngModel]="filters()['sign'] || ''"
+            (ngModelChange)="filter('sign', $event)"
+          >
+            <option value="">Both signs</option>
+            <option value="1">Positive</option>
+            <option value="-1">Negative</option>
+          </select></label
+        >
+        <label
+          >Claim Status<select
+            [ngModel]="filters()['status'] || ''"
+            (ngModelChange)="filter('status', $event)"
+          >
+            <option value="">All statuses</option>
+            <option value="claim-5">Ready to Pay</option>
+            <option value="claim-7">Cleared</option>
+          </select></label
+        >
+        <button matButton (click)="filters.set({})">Clear filters</button>
+      </div>
+      <div class="bar">
+        <b>{{ selected().length }} selected · {{ groups().length }} payees</b>
+        <span>Positive {{ summary().positive / 100 | currency }}</span
+        ><span>Negative {{ summary().negative / 100 | currency }}</span
+        ><b>Net {{ summary().net / 100 | currency }}</b>
+        <button matButton (click)="picked.set(empty); target = ''">Clear selection</button>
+        @if (recoveries().length) {
+          <button matButton (click)="select(recoveries(), true)">
+            Include available recoveries ({{ recoveries().length }})
+          </button>
+        }
+        @if (matching().length) {
+          <select aria-label="Existing draft" [(ngModel)]="target">
+            <option value="">Choose draft</option>
+            @for (i of matching(); track i.id) {
+              <option [value]="i.id">{{ i.id }}</option>
+            }</select
+          ><button matButton [disabled]="!target || busy()" (click)="add()">
+            Add to existing invoice
+          </button>
+        }
+        <button matButton="filled" [disabled]="busy() || !selected().length" (click)="create()">
+          Create invoices
+        </button>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>
+                <input
+                  type="checkbox"
+                  aria-label="Select all filtered claims" [disabled]="busy() || !shown().length"
+                  [checked]="all()"
+                  (change)="select(shown(), $any($event.target).checked)"
+                />
+              </th>
+              <th>Claim Number</th>
+              <th>Received Date</th>
+              <th>Health Plan</th>
+              <th>Payee</th>
+              <th>Original</th>
+              <th>Settled</th>
+              <th>Payable</th>
+              <th>Claim Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of shown(); track c.id) {
+              <tr [class.chosen]="picked().has(c.id)">
+                <td>
+                  <input
+                    type="checkbox"
+                    [attr.aria-label]="'Select ' + c.id"
+                    [checked]="picked().has(c.id)"
+                    (change)="select([c], $any($event.target).checked)"
+                  />
+                </td>
+                <td>
+                  <button
+                    class="link"
+                    [attr.aria-expanded]="expanded() === c.id"
+                    (click)="toggle(c.id)"
+                  >
+                    {{ c.id }}
+                  </button>
+                </td>
+                <td>{{ c.receivedDate }}</td>
+                <td>{{ c.healthPlan }}</td>
+                <td>{{ c.payee }}</td>
+                <td>{{ c.paymentAmountCents / 100 | currency }}</td>
+                <td>{{ (c.paymentAmountCents - c.ledger!.balance) / 100 | currency }}</td>
+                <td [class.negative]="c.ledger!.balance < 0">
+                  <b>{{ c.ledger!.balance / 100 | currency }}</b>
+                </td>
+                <td>{{ c.queueId === ready ? 'Ready to Pay' : 'Cleared' }}</td>
+              </tr>
+              @if (expanded() === c.id) {
+                <tr>
+                  <td colspan="9">
+                    @for (i of history(c.id); track i.id) {
+                      <b>{{ i.id }} · {{ i.paid }}</b>
+                      @for (s of i.settlements; track $index) {
+                        @for (pair of s.allocations; track $index) {
+                          @if (pair.negative === c.id) {
+                            <p>
+                              {{ pair.positive }} offset {{ pair.amount / 100 | currency }}
+                              {{ s.reversed ? '(reversed)' : '' }}
+                            </p>
+                          }
+                        }
+                      }
+                    } @empty {
+                      No previous settlements.
+                    }
+                  </td>
+                </tr>
+              }
+            } @empty {
+              <tr>
+                <td colspan="9">No matching claims.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  } @else {
+    @let draft = tab() === 'drafts';
+    <section>
+      @if (draft) {
+        <div class="tools">
+          <button
+            matButton="filled"
+            [disabled]="!postList().length || busy()"
+            (click)="post(postList())"
+          >
+            Post selected ({{ postList().length }})</button
+          ><a routerLink="/ledger">Add claims from Available Claims</a>
+        </div>
+      }
+      @for (i of draft ? drafts() : posted(); track i.id) {
+        <article>
+          <div class="row">
+            @if (draft) {
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Select ' + i.id"
+                [checked]="marked().has(i.id)"
+                (change)="select([i], $any($event.target).checked, true)"
+              />
+            }
+            <button class="link" [attr.aria-expanded]="expanded() === i.id" (click)="toggle(i.id)">
+              {{ i.id }}
+            </button>
+            <div class="grow">
+              <b>{{ name(i.payeeId) }}</b><small
+                >{{ i.lines!.length }} claims ·
+                {{ draft ? 'Draft' : i.paid ? 'Paid' : i.batchId ? 'Pending batch' : 'Open' }}
+                {{ i.posted ? ' ? Posted ' + i.posted : '' }}</small
+              >
+            </div>
+            <div>
+              <b>{{ i.amountCents / 100 | currency }}</b><small>{{
+                !eligible(i)
+                  ? 'Positive claim required'
+                  : i.amountCents > 0
+                    ? 'Disbursement'
+                    : 'Automatic settlement'
+              }}</small>
+            </div>
+            @if (draft) {
+              <button matButton [disabled]="busy()" (click)="startAdd(i)">Add claims</button
+              ><button matButton [disabled]="busy() || !eligible(i)" (click)="post([i])">
+                Post</button
+              ><button
+                matButton
+                [disabled]="busy()"
+                (click)="run('delete', [i], [], 'Delete ' + i.id + ' and release all claims?')"
+              >
+                Delete
+              </button>
+            } @else if (!i.paid && !i.batchId) {
+              <button
+                matButton
+                [disabled]="busy()"
+                (click)="run('unpost', [i], [], 'Return ' + i.id + ' to drafts?')"
+              >
+                Unpost
+              </button>
+            }
+            @if (i.paid) {
+              <div>
+                Paid {{ i.paid
+                }}<small>{{ active(i)?.method || 'No disbursement' }} {{ active(i)?.id }}</small>
+              </div>
+            }
+          </div>
+          @if (expanded() === i.id) {
+            <p>
+              Positive {{ breakdown(i).positive / 100 | currency }} ? Negative
+              {{ breakdown(i).negative / 100 | currency }} ? Net
+              {{ i.amountCents / 100 | currency }}
+            </p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Claim</th>
+                    <th>Received</th>
+                    <th>Health Plan</th>
+                    <th>Invoiced</th>
+                    <th>Current balance</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (l of i.lines; track l.id) {
+                    <tr>
+                      <td>{{ l.id }}</td>
+                      <td>{{ l.received }}</td>
+                      <td>{{ l.plan }}</td>
+                      <td>{{ l.amount / 100 | currency }}</td>
+                      <td>{{ claim(l.id).ledger!.balance / 100 | currency }}</td>
+                      <td>
+                        {{
+                          claim(l.id).queueId === 'claim-6'
+                            ? 'Remittance Ready'
+                            : claim(l.id).queueId === ready
+                              ? 'Ready to Pay'
+                              : 'Cleared'
+                        }}
+                        @if (draft) {
+                          <button matButton [disabled]="busy()" (click)="remove(i, l.id)">
+                            Remove
+                          </button>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @for (s of i.settlements; track $index) {
+              <p>
+                <b>{{ s.date }} · {{ s.reference || 'Automatic settlement' }}</b>
+                {{ s.reversed ? 'Reversed ' + s.reversed : '' }}
+              </p>
+              @for (pair of s.allocations; track $index) {
+                <p>
+                  {{ pair.positive }} offset {{ pair.negative }} by
+                  {{ pair.amount / 100 | currency }}
+                </p>
+              }
+            }
+            @for (p of i.payments; track p.id) {
+              <p>
+                {{ p.method }} · {{ p.amountCents / 100 | currency }} · {{ p.id }} · Issued
+                {{ p.issuedAt }} {{ p.voidedAt ? 'Voided ' + p.voidedAt : '' }}
+              </p>
+            }
+          }
+        </article>
+      } @empty {
+        <p>No {{ draft ? 'draft' : 'posted' }} invoices.</p>
+      }
+    </section>
+  }
+</main>

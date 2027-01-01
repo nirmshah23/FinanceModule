@@ -1,3 +1,4 @@
+import { protectedClaim } from './core/models/ledger';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
@@ -43,6 +44,7 @@ export class BulkEditor {
   readonly claims = this.items.every((item) => item.payee !== undefined);
   readonly revenue = this.items.every((item) => item.member !== undefined);
   readonly workflow = this.claims ? definitions[0] : this.revenue ? definitions[1] : null;
+  readonly locked = this.items.some((i) => i.payee !== undefined && protectedClaim(i));
   readonly plans = healthPlans;
   readonly error = signal('');
   readonly saving = signal(false);
@@ -72,7 +74,10 @@ export class BulkEditor {
         { key: 'validated', label: 'Validated', kind: 'flag' },
         { key: 'posted', label: 'Posted', kind: 'flag' },
       );
-    return fields;
+    if (this.claims) fields.push({ key: 'receivedDate', label: 'Received Date', kind: 'date' });
+    return this.locked
+      ? fields.filter((f) => ['days', 'paymentDueDate', 'remittanceSent'].includes(f.key))
+      : fields;
   }
 
   async save() {

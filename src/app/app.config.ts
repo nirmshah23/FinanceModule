@@ -1,4 +1,5 @@
 import { provideRouter, withHashLocation } from '@angular/router';
+import { Ledger } from './ledger';
 import { Organization } from './organization';
 import { PaymentProcessing } from './payment-processing';
 import { App } from './app';
@@ -11,6 +12,7 @@ export const appConfig: ApplicationConfig = {
       [
         { path: '', component: App },
         { path: 'items/:id', component: App },
+        { path: 'ledger', component: Ledger },
         { path: 'organization', component: Organization },
         { path: 'payment-processing', component: PaymentProcessing },
         { path: '**', redirectTo: '' },

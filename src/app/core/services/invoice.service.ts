@@ -1,3 +1,4 @@
+import {WorkflowService} from './workflow.service';
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { InvoiceRepository } from "../repositories/invoice.repository";
 import {
@@ -9,19 +10,25 @@ import {
 
 @Injectable({ providedIn: "root" })
 export class InvoiceService {
+  private workflow=inject(WorkflowService);
   private repo = inject(InvoiceRepository);
   readonly invoices = signal<Invoice[]>([]);
   async load(reset = false) {
+    await this.workflow.requireStorage();
     this.invoices.set(await this.repo.load(reset));
+    if(reset)await this.workflow.load();
   }
   private async commit(rows: Invoice[]) {
+    await this.workflow.requireStorage();
     this.invoices.set(await this.repo.commit(rows));
+    if(rows.some(row=>row.lines))await this.workflow.load();
   }
   private requireOpen(row: Invoice) {
     if (row.batchId || row.deleted || activePayment(row))
       throw new Error("This invoice is unavailable for payment or editing.");
   }
   save(details: InvoiceDetails, row?: Invoice) {
+    if(row?.lines) throw Error('Manage this invoice in Finance Ledger.');
     if (row) this.requireOpen(row);
     return this.commit([
       {
@@ -36,6 +43,7 @@ export class InvoiceService {
     ]);
   }
   remove(row: Invoice) {
+    if(row.lines)throw Error('Manage this invoice in Finance Ledger.');
     this.requireOpen(row);
     return this.commit([{ ...row, deleted: true }]);
   }

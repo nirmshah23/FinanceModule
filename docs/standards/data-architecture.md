@@ -7,7 +7,7 @@ Apply this standard to every Finance Management workflow. Keep the [project stan
 - Keep fictional starting records in public/data as one JSON file per domain or collection. Treat every file as public. Bundle seeds at build time for offline use. Never write browser changes back to these files.
 - Put shared TypeScript interfaces in src/app/core/models. Use stable unique IDs, explicit foreign keys and camelCase fields. Keep display labels independent of identity. Validate IDs, references, allowed values and numeric ranges before committing data. Use ISO dates and explicit units such as amountCents for integer USD cents. Document rounding at the point of calculation.
 - Keep Dexie and IndexedDB calls in src/app/core/repositories. Provide typed asynchronous operations that return domain data. Keep storage objects out of component APIs so Angular dependency injection can replace a repository with an API implementation later.
-- Put workflow state and operations in src/app/core/services. Use pure functions for reusable calculations. Components call services, render results and manage transient UI state such as search and selection.
+- Put workflow services in `src/app/core/services`. Follow the [Angular service architecture](angular-service-architecture.md) to separate domain operations from UI state. Components call services, render results and may keep transient UI state local.
 - Compute current summaries, exports and drill-downs from the same records. Keep historical observations distinct from current data. Describe synthetic history and sign conventions in the implementation record.
 
 ## Persistence and recovery

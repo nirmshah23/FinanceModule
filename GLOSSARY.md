@@ -14,10 +14,10 @@ The record of one claim in the **Finance Ledger**. A claim can have only one out
 A claim in the **Finance Ledger** that can be added to a **Draft Invoice**. Selecting the claim alone leaves it available.
 
 **Cleared**:
-The claim status reached when an invoice containing the claim is posted. A claim already in this status remains cleared at posting.
+The claim status reached at invoice posting. A partially recovered claim remains Cleared while its remaining balance becomes available again.
 
 **Remittance Ready**:
-The claim status indicating that remittance advice is ready to send after payment processing or settlement of a zero-dollar claim.
+The claim status indicating that remittance advice is ready to send after full settlement, including settlement without disbursement.
 
 **Recovery Allocation**:
 The amount from one positive claim applied to one negative claim on the same invoice.

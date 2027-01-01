@@ -1,26 +1,51 @@
 <h2 mat-dialog-title>Edit {{ item.payee !== undefined ? 'claim' : 'revenue' }}</h2>
 <form ngNativeValidate (ngSubmit)="save()">
   <mat-dialog-content>
+    @if (locked) {
+      <p>Invoice-linked claim fields are locked.</p>
+    }
     <p>
       {{ workflow.fields.identifier }} <strong>{{ item.id }}</strong>
     </p>
+    <datalist id="providers">
+      @for (provider of providers; track provider.id) {
+        <option [value]="provider.name"></option>
+      }
+    </datalist>
     <div class="fields">
       @if (item.payee !== undefined) {
-        <label>Payee<input name="payee" required [(ngModel)]="item.payee" /></label>
+        <label
+          >Received Date<input
+            type="date"
+            [disabled]="locked"
+            required
+            name="receivedDate"
+            [(ngModel)]="item.receivedDate"
+        /></label>
+        <label
+          >Payee<input
+            [disabled]="locked"
+            list="providers"
+            name="payee"
+            required
+            [(ngModel)]="item.payee"
+        /></label>
       } @else {
         <label>Member<input name="member" required [(ngModel)]="item.member" /></label>
       }
       <label
-        >Health Plan<select name="healthPlan" [(ngModel)]="item.healthPlan">
+        >Health Plan<select [disabled]="locked" name="healthPlan" [(ngModel)]="item.healthPlan">
           @for (plan of plans; track plan) {
             <option [value]="plan">{{ plan }}</option>
           }
         </select></label
       >
       <label
-        >Category<select name="queueId" [(ngModel)]="item.queueId">
+        >Category<select [disabled]="locked" name="queueId" [(ngModel)]="item.queueId">
           @for (row of workflow.rows; track row.queueId) {
-            <option [value]="row.queueId">{{ row.name }}</option>
+            <option [disabled]="row.queueId === 'claim-7'" [value]="row.queueId">
+              {{ row.name }}
+            </option>
           }
         </select></label
       >
@@ -42,13 +67,22 @@
       /></label>
       @if (item.payee !== undefined) {
         <label
-          >Payment Amount (USD)<input name="amount" required [(ngModel)]="amount"
+          >Payment Amount (USD)<input
+            [disabled]="locked"
+            name="amount"
+            required
+            [(ngModel)]="amount"
         /></label>
         <label
-          >Payment Date<input name="paymentDate" type="date" [(ngModel)]="item.paymentDate"
+          >Payment Date<input
+            [disabled]="locked"
+            name="paymentDate"
+            type="date"
+            [(ngModel)]="item.paymentDate"
         /></label>
         <label
           >Fund Transfer Date<input
+            [disabled]="locked"
             name="fundTransferDate"
             type="date"
             [(ngModel)]="item.fundTransferDate"
@@ -61,14 +95,9 @@
           />Remittance Sent</label
         >
       } @else {
+        <label>Payment Due (USD)<input name="due" required [(ngModel)]="due" /></label>
         <label
-          >Payment Due (USD)<input name="due" required [(ngModel)]="due"
-        /></label>
-        <label
-          >Payment Received (USD)<input
-            name="received"
-            required
-            [(ngModel)]="received"
+          >Payment Received (USD)<input name="received" required [(ngModel)]="received"
         /></label>
         <label class="flag"
           ><input type="checkbox" name="isAdjustment" [(ngModel)]="item.isAdjustment" />Is

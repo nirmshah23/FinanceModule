@@ -1,3 +1,6 @@
+import { Invoice, identify } from '../models/invoice';
+import { prepare, protectedClaim, cleared } from '../models/ledger';
+import invoices from '../../../../public/data/invoices.json';
 import { Injectable } from '@angular/core';
 import Dexie from 'dexie';
 import tasks from '../../../../public/data/tasks.json';
@@ -7,7 +10,7 @@ import capitation from '../../../../public/data/capitation-revenue.json';
 import { Plan, QueueTask, WorkflowState, WorkItem } from '../models/workflow';
 import { ages, definitions, healthPlans, validDate, validItem } from '../../workflow';
 
-const datasetVersion = 7;
+const datasetVersion = 8;
 export const seedTasks: QueueTask[] = tasks;
 
 function validateTaskSeeds() {
@@ -43,7 +46,7 @@ export function sampleDetails(queueId: string, index: number) {
 
 @Injectable({ providedIn: 'root' })
 export class WorkflowRepository {
-  private db = new Dexie('finance-management-demo');
+  readonly db = new Dexie('finance-management-demo');
 
   constructor() {
     this.db.version(1).stores({ items: 'id,queueId', plans: 'key', metadata: 'key' });
@@ -56,10 +59,39 @@ export class WorkflowRepository {
     });
     this.db.version(3).stores({ tasks: 'id' });
     this.db.version(4).upgrade((tx) =>
-      tx.table('items').toCollection().modify((item) => {
-        delete item.assigneeId;
-      }),
+      tx
+        .table('items')
+        .toCollection()
+        .modify((item) => {
+          delete item.assigneeId;
+        }),
     );
+    this.db.version(5).stores({ invoices: 'id' });
+  }
+  get invoices() {
+    return this.db.table<Invoice, string>('invoices');
+  }
+  async resetFinance() {
+    await this.db.transaction('rw', this.records, this.invoices, async () => {
+      await this.records.where('queueId').startsWith('claim-').delete();
+      await this.records.bulkAdd(claims.map(prepare));
+      await this.invoices.clear();
+      await this.invoices.bulkAdd(
+        invoices.map((i) => ({ ...i, revision: 1, deleted: false, payments: [] })),
+      );
+    });
+  }
+  private async legacy() {
+    if (!(await Dexie.exists('finance-payment-processing'))) return;
+    const db = new Dexie('finance-payment-processing');
+    try {
+      await db.open();
+      if (await db.table('metadata').get('dataset'))
+        return await db.table<Invoice>('invoices').toArray();
+      return undefined;
+    } finally {
+      db.close();
+    }
   }
   private get tasks() {
     return this.db.table<QueueTask, string>('tasks');
@@ -70,7 +102,7 @@ export class WorkflowRepository {
   saveTask(task: QueueTask) {
     return this.tasks.put(task);
   }
-  private get records() {
+  get records() {
     return this.db.table<WorkItem, string>('items');
   }
   private get plans() {
@@ -78,86 +110,126 @@ export class WorkflowRepository {
   }
   async load(reset = false): Promise<WorkflowState> {
     const metadata = this.db.table('metadata');
-    return this.db.transaction('rw', this.records, this.plans, this.tasks, metadata, async () => {
-      const version = await metadata.get('dataset');
-      if (reset || !version) {
-        if (seedItems.some((item) => !validItem(item))) throw new Error('Invalid workflow seed');
-        await this.records.clear();
-        await this.plans.clear();
-        await this.tasks.clear();
-        await this.records.bulkAdd(seedItems);
-      } else if ([1, 2, 3].includes(version.version)) {
-        if (version.version === 1) await this.migrateRevenue();
-        const seeds = new Map(seedItems.map((item) => [item.id, item]));
-        const previous = await this.db
-          .table<
-            Pick<WorkItem, 'id' | 'queueId' | 'days'> & {
-              group?: string;
-              healthPlan?: string;
-              payee?: string;
-              member?: string;
-            }
-          >('items')
-          .toArray();
-        await this.records.bulkPut(
-          previous.map(({ id, queueId, days, group, healthPlan, payee, member }, index) => {
-            const details = seeds.get(id) ?? sampleDetails(queueId, index);
-            const planIndex = ['Small Group', 'Large Group', 'Individual'].indexOf(group ?? '');
-            const identity =
-              details.payee !== undefined
-                ? { ...details, payee: payee ?? details.payee }
-                : { ...details, member: member ?? details.member };
-            return {
-              ...identity,
-              id,
-              queueId,
-              days,
-              healthPlan: healthPlan ?? healthPlans[planIndex] ?? details.healthPlan,
-            };
-          }),
-        );
-      } else if (version.version === 4) {
-        // Local arrivals copied a seeded receipt's amount but have their own IDs.
-        await this.records
-          .where('queueId')
-          .startsWith('capitation-')
-          .modify((item) => {
-            if (item.member === undefined) throw new Error('Invalid capitation item');
-            const source =
-              capitation.find((row) => row.id === item.id) ??
-              capitation.find(
-                (row) =>
-                  row.queueId === item.queueId && Math.abs(row.paymentDueCents) === Math.abs(item.paymentDueCents),
-              );
-            if (!source) throw new Error('Missing receipt example');
-            item.paymentReceivedCents = item.paymentDueCents < 0
-              ? -Math.abs(source.paymentReceivedCents)
-              : Math.abs(source.paymentReceivedCents);
-            if (!validItem(item)) throw new Error('Invalid receipt');
-          });
-      } else if (![5, 6].includes(version.version) && version.version !== datasetVersion)
-        throw new Error('Dataset update requires reset');
-      if (!reset && version && [4, 5, 6].includes(version.version)) {
-        await this.records.where('queueId').startsWith('claim-').modify((item) => {
-          if (item.payee === undefined) throw new Error('Invalid claim');
-          const source = claims.find((row) => row.id === item.id) ??
-            claims.find((row) => row.queueId === item.queueId);
-          if (!source) throw new Error('Missing claim example');
-          item.paymentAmountCents = source.paymentAmountCents;
-        });
-      }
-      if (reset || version?.version !== datasetVersion) {
-        validateTaskSeeds();
-        const existing = new Set(await this.tasks.toCollection().primaryKeys());
-        await this.tasks.bulkAdd(seedTasks.filter((task) => !existing.has(task.id)));
-        await metadata.put({ key: 'dataset', version: datasetVersion });
-      }
-      return {
-        tasks: await this.tasks.toArray(),
-        items: await this.records.toArray(),
-        plans: Object.fromEntries((await this.plans.toArray()).map((p) => [p.key, p.plan])),
-      };
-    });
+    const previousInvoices =
+      reset || (await metadata.get('linked')) ? undefined : await this.legacy();
+    return this.db.transaction(
+      'rw',
+      [this.records, this.plans, this.tasks, metadata, this.invoices],
+      async () => {
+        const version = await metadata.get('dataset');
+        if (reset || !version) {
+          if (seedItems.some((item) => !validItem(item))) throw new Error('Invalid workflow seed');
+          await this.records.clear();
+          await this.plans.clear();
+          await this.tasks.clear();
+          await this.records.bulkAdd(seedItems);
+        } else if ([1, 2, 3].includes(version.version)) {
+          if (version.version === 1) await this.migrateRevenue();
+          const seeds = new Map(seedItems.map((item) => [item.id, item]));
+          const previous = await this.db
+            .table<
+              Pick<WorkItem, 'id' | 'queueId' | 'days'> & {
+                group?: string;
+                healthPlan?: string;
+                payee?: string;
+                member?: string;
+              }
+            >('items')
+            .toArray();
+          await this.records.bulkPut(
+            previous.map(({ id, queueId, days, group, healthPlan, payee, member }, index) => {
+              const details = seeds.get(id) ?? sampleDetails(queueId, index);
+              const planIndex = ['Small Group', 'Large Group', 'Individual'].indexOf(group ?? '');
+              const identity =
+                details.payee !== undefined
+                  ? { ...details, payee: payee ?? details.payee }
+                  : { ...details, member: member ?? details.member };
+              return {
+                ...identity,
+                id,
+                queueId,
+                days,
+                healthPlan: healthPlan ?? healthPlans[planIndex] ?? details.healthPlan,
+              };
+            }),
+          );
+        } else if (version.version === 4) {
+          // Local arrivals copied a seeded receipt's amount but have their own IDs.
+          await this.records
+            .where('queueId')
+            .startsWith('capitation-')
+            .modify((item) => {
+              if (item.member === undefined) throw new Error('Invalid capitation item');
+              const source =
+                capitation.find((row) => row.id === item.id) ??
+                capitation.find(
+                  (row) =>
+                    row.queueId === item.queueId &&
+                    Math.abs(row.paymentDueCents) === Math.abs(item.paymentDueCents),
+                );
+              if (!source) throw new Error('Missing receipt example');
+              item.paymentReceivedCents =
+                item.paymentDueCents < 0
+                  ? -Math.abs(source.paymentReceivedCents)
+                  : Math.abs(source.paymentReceivedCents);
+              if (!validItem(item)) throw new Error('Invalid receipt');
+            });
+        } else if (![5, 6, 7].includes(version.version) && version.version !== datasetVersion)
+          throw new Error('Dataset update requires reset');
+        if (!reset && version && [4, 5, 6].includes(version.version)) {
+          await this.records
+            .where('queueId')
+            .startsWith('claim-')
+            .modify((item) => {
+              if (item.payee === undefined) throw new Error('Invalid claim');
+              const source =
+                claims.find((row) => row.id === item.id) ??
+                claims.find((row) => row.queueId === item.queueId);
+              if (!source) throw new Error('Missing claim example');
+              item.paymentAmountCents = source.paymentAmountCents;
+            });
+        }
+        if (reset || version?.version !== datasetVersion) {
+          validateTaskSeeds();
+          const existing = new Set(await this.tasks.toCollection().primaryKeys());
+          await this.tasks.bulkAdd(seedTasks.filter((task) => !existing.has(task.id)));
+          await metadata.put({ key: 'dataset', version: datasetVersion });
+        }
+        if (reset || !(await metadata.get('linked'))) {
+          await this.invoices.clear();
+          await this.invoices.bulkAdd(
+            previousInvoices ??
+              invoices.map((i) => ({ ...i, revision: 1, deleted: false, payments: [] })),
+          );
+          await metadata.put({ key: 'linked', version: 1 });
+        }
+        if (reset || version?.version !== datasetVersion) {
+          const records = await this.records.toArray();
+          await this.records.bulkPut(
+            records.map((item) =>
+              item.payee === undefined
+                ? item
+                : prepare({
+                    ...item,
+                    receivedDate:
+                      item.receivedDate ?? claims.find((c) => c.id === item.id)?.receivedDate,
+                  }),
+            ),
+          );
+        }
+        const items = await this.records.toArray();
+        for (const item of items) if (item.payee !== undefined) identify(item.payee);
+        // A manual invoice may outlive the claim that introduced a local payee.
+        for (const row of await this.invoices.toArray()) {
+          if (row.payeeId.startsWith('local-')) identify(decodeURIComponent(row.payeeId.slice(6)));
+        }
+        return {
+          tasks: await this.tasks.toArray(),
+          items,
+          plans: Object.fromEntries((await this.plans.toArray()).map((p) => [p.key, p.plan])),
+        };
+      },
+    );
   }
   // Keep each queue's position, age buckets and saved work in the load transaction.
   private async migrateRevenue() {
@@ -181,14 +253,37 @@ export class WorkflowRepository {
   }
   updateMany(items: WorkItem[]) {
     return this.db.transaction('rw', this.records, async () => {
-      const count = await this.records.bulkUpdate(
-        items.map((item) => ({ key: item.id, changes: item })),
-      );
-      if (count !== items.length) throw new Error('Missing entry');
+      const updated: WorkItem[] = [];
+      for (const item of items) {
+        const old = await this.records.get(item.id);
+        if (!old) throw Error('Missing entry');
+        if (old.payee !== undefined && item.payee !== undefined) {
+          if (JSON.stringify(old.ledger) !== JSON.stringify(item.ledger))
+            throw Error('Claim changed. Refresh first.');
+          if (item.queueId === cleared && old.queueId !== cleared)
+            throw Error('Only posting can clear a claim.');
+          if (protectedClaim(old)) {
+            const keys = [
+              'payee',
+              'healthPlan',
+              'receivedDate',
+              'paymentAmountCents',
+              'paymentDate',
+              'fundTransferDate',
+              'queueId',
+            ] as const;
+            if (keys.some((k) => old[k] !== item[k]))
+              throw Error('Invoice-linked claim fields are locked.');
+          }
+          updated.push(prepare({ ...item, ledger: old.ledger, transitions: old.transitions }));
+        } else updated.push(item);
+      }
+      await this.records.bulkPut(updated);
+      return updated;
     });
   }
   add(item: WorkItem) {
-    return this.records.add(item);
+    return this.records.add(item.payee === undefined ? item : prepare(item));
   }
   removeGoal(key: string) {
     return this.plans.delete(key);

@@ -39,7 +39,7 @@ export function goalMet(count: number, target: number, direction: GoalDirection)
 function queue(queueId: string, name: string, description: string, color: Color) {
   return { name, description, color, queueId };
 }
-const claimColumns = ['Payment Amount', 'Payment Date', 'Fund Transfer Date', 'Remittance Sent'] as const;
+const claimColumns = ['Received Date', 'Payment Amount', 'Payment Date', 'Fund Transfer Date', 'Remittance Sent'] as const;
 const capitationColumns = [
   'Payment Due',
   'Payment Received',
@@ -56,6 +56,7 @@ const yesNo = (value: boolean) => (value ? 'Yes' : 'No');
 function paymentCells(item: WorkItem): Partial<Record<PaymentColumn, string>> {
   if (item.payee !== undefined) {
     return {
+      'Received Date': displayDate(item.receivedDate??null),
       'Payment Amount': usd.format(item.paymentAmountCents / 100),
       'Payment Date': displayDate(item.paymentDate),
       'Fund Transfer Date': displayDate(item.fundTransferDate),
@@ -86,6 +87,7 @@ export const definitions = [
       queue('claim-3', 'Payment Holds', 'Pending manual review', 'amber'),
       queue('claim-4', 'Approval Needed', 'Awaiting batch sign-off', 'amber'),
       queue('claim-5', 'Ready to Pay', 'Cleared for disbursement', 'green'),
+      queue('claim-7', 'Cleared', 'Posted for settlement', 'green'),
       queue('claim-6', 'Remittance Ready', 'Advice ready to send', 'green'),
     ],
   },
@@ -125,7 +127,7 @@ function validPayment(item: WorkItem) {
   if (!validDate(item.paymentDueDate)) return false;
   if (item.payee !== undefined) {
     return (
-      Number.isSafeInteger(item.paymentAmountCents) &&
+      (!item.receivedDate || validDate(item.receivedDate)) && Number.isSafeInteger(item.paymentAmountCents) &&
       typeof item.remittanceSent === 'boolean' &&
       (item.paymentDate === null || validDate(item.paymentDate)) &&
       (item.fundTransferDate === null ||

@@ -1,6 +1,7 @@
 <h2 mat-dialog-title>Bulk edit</h2>
 <form ngNativeValidate (ngSubmit)="save()">
   <mat-dialog-content>
+    @if(locked){<p>Invoice-linked claim fields are locked.</p>}
     <p>
       <strong>{{ items.length }} selected</strong> &middot;
       {{ workflow?.name ?? 'Claims and Revenue' }}
@@ -43,7 +44,7 @@
                 >
                   <option [ngValue]="undefined" disabled>Choose category</option>
                   @for (row of workflow?.rows; track row.queueId) {
-                    <option [value]="row.queueId">{{ row.name }}</option>
+                    <option [disabled]="row.queueId==='claim-7'" [value]="row.queueId">{{ row.name }}</option>
                   }
                 </select>
               }

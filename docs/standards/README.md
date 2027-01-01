@@ -30,4 +30,5 @@ Run relevant tests and the build when available. For changed screens, check keyb
 
 ## Data architecture
 
-Follow the [browser data architecture](data-architecture.md) for JSON seeds, IndexedDB, services, repositories and reset behavior.
+- Follow the [browser data architecture](data-architecture.md) for JSON seeds, IndexedDB, repositories and reset behavior.
+- Follow the [Angular service architecture](angular-service-architecture.md) for domain contracts, UI state, pure business logic and dependency injection.

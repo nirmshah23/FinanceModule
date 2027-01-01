@@ -73,8 +73,23 @@
           (click)="compact() && nav.close()"
           >{{ card.name }}</a
         >
+        @if (card.id === 'claims') {
+          <a
+            routerLink="/ledger"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="compact() && nav.close()"
+            >Finance Ledger</a
+          >
+        }
       }
-      <a routerLink="/payment-processing" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="compact() && nav.close()">Invoice Processing</a>
+      <a
+        routerLink="/payment-processing"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        (click)="compact() && nav.close()"
+        >Invoice Processing</a
+      >
     </nav>
   </mat-sidenav>
   <mat-sidenav-content tabindex="-1">

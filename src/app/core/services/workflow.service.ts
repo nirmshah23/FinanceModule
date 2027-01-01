@@ -17,7 +17,7 @@ export class WorkflowService {
   readonly period = signal(0);
   readonly busy = signal(true);
   readonly ready = this.load();
-  private async load(reset = false) {
+  async load(reset = false) {
     this.busy.set(true);
     try {
       this.state.set(await this.repository.load(reset));
@@ -29,6 +29,10 @@ export class WorkflowService {
     } finally {
       this.busy.set(false);
     }
+  }
+  async requireStorage(){
+    await this.ready;
+    if(this.warning())throw Error(this.warning());
   }
   reset() {
     return this.load(true);
@@ -154,7 +158,7 @@ export class WorkflowService {
       )
         throw new Error('Invalid entry');
     }
-    if (!this.warning()) await this.repository.updateMany(items);
+    if (!this.warning()) for(const item of await this.repository.updateMany(items))changes.set(item.id,item);
     this.state.update((state) => ({
       ...state,
       items: state.items.map((entry) => changes.get(entry.id) ?? entry),

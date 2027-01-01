@@ -1,5 +1,12 @@
 [
   {"id":"juniper","name":"Juniper Care Partners","method":"ACH"},
   {"id":"alder","name":"Alder Medical Transport","method":"Check"},
-  {"id":"willow","name":"Willow Diagnostic Group","method":"ACH"}
+  {"id":"willow","name":"Willow Diagnostic Group","method":"ACH"},
+  {"id":"provider-1","name":"Alder Family Care","method":"ACH"},
+  {"id":"provider-2","name":"Birchway Imaging","method":"Check"},
+  {"id":"provider-3","name":"Clover Hill Pediatrics","method":"ACH"},
+  {"id":"provider-4","name":"Elm Ridge Labs","method":"Check"},
+  {"id":"provider-5","name":"Juniper Medical Group","method":"ACH"},
+  {"id":"provider-6","name":"Lakebend Clinic","method":"Check"},
+  {"id":"provider-7","name":"Silver Brook Hospital","method":"ACH"}
 ]

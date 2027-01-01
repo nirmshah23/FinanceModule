@@ -1,4 +1,4 @@
-import 'fake-indexeddb/auto';
+import './test-database';
 import { WorkflowRepository, seedItems, seedTasks } from './core/repositories/workflow.repository';
 import { describe, it, expect } from 'vitest';
 import { TestBed } from '@angular/core/testing';
@@ -63,7 +63,7 @@ describe('Finance workflows', () => {
     const tasks = page.querySelector('app-task-dashboard')!;
     expect(tasks.querySelector('.dept-title')?.textContent).toBe('Task');
     expect(tasks.textContent).not.toMatch(/new task|add task/i);
-    expect(page.querySelectorAll('a.chip')).toHaveLength(60);
+    expect(page.querySelectorAll('a.chip')).toHaveLength(65);
     page.querySelectorAll('button.period-btn')[1].dispatchEvent(new MouseEvent('click'));
     await fixture.whenStable();
     const click = async (selector: string) => {
@@ -84,6 +84,7 @@ describe('Finance workflows', () => {
       'Workflow',
       'Organization chart',
       'Claims',
+      'Finance Ledger',
       'Revenue',
       'Invoice Processing',
     ]);
@@ -121,8 +122,9 @@ describe('Finance workflows', () => {
     expect(page.querySelectorAll('.listing tbody tr')).toHaveLength(1);
     await click('nav a');
     await click('a[href$="/claim-1"]');
-    expect(headers().slice(-5)).toEqual([
+    expect(headers().slice(-6)).toEqual([
       'Payment Due Date',
+      'Received Date',
       'Payment Amount',
       'Payment Date',
       'Fund Transfer Date',
@@ -203,7 +205,7 @@ it('adds missing claim amounts on upgrade and preserves prior edits', async () =
   await db.table('metadata').put({ key: 'dataset', version: 6 });
   const migrated = await repo.load();
   expect(paymentAmountCents).toBe(-12102);
-  expect(migrated.items).toContainEqual({ ...claim, payee: 'Edited Clinic' });
+  expect(migrated.items).toContainEqual({ ...claim, payee: 'Edited Clinic', payeeId: 'local-edited%20clinic' });
   expect(await repo.load()).toEqual(migrated);
   await repo.load(true);
 });
@@ -289,7 +291,7 @@ it('edits individual entries, reconciles queue counts and resets saved changes',
   expect(service.board().cards[0].total).toBe(claims.total);
   const saved = await TestBed.inject(WorkflowRepository).load();
   expect(saved.items).toHaveLength(262);
-  expect(saved.items).toContainEqual(changed);
+  expect(saved.items).toContainEqual({...changed,payeeId:'local-demo%20clinic'});
   expect(saved.items).toContainEqual(paid);
   await service.reset();
   expect(service.item(claim.id)).toEqual(claim);

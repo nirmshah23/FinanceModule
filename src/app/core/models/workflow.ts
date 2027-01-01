@@ -7,6 +7,10 @@
 } & (
   | {
       payee: string;
+      payeeId?: string;
+      receivedDate?: string;
+      ledger?: { balance: number; reserved?: string; settled?: boolean };
+      transitions?: { status: string; invoice: string; date: string }[];
       member?: never;
       paymentAmountCents: number;
       paymentDate: string | null;

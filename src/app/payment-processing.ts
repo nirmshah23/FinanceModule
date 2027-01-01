@@ -153,7 +153,7 @@ export class PaymentProcessing {
   reset() {
     if (
       confirm(
-        "Reset all invoices, batches and payment history to sample data?",
+        "Reset all demo claims, ledger, invoices, batches, and payments?",
       )
     )
       void this.run(async () => {

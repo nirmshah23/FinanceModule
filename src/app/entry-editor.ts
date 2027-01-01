@@ -1,3 +1,5 @@
+import {payees} from './core/models/invoice';
+import {protectedClaim} from './core/models/ledger';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
@@ -31,6 +33,8 @@ export class EntryEditor {
   readonly service = inject(WorkflowService);
   readonly item = inject<WorkItem>(MAT_DIALOG_DATA);
   readonly workflow = definitions[this.item.payee !== undefined ? 0 : 1];
+  readonly locked = this.item.payee!==undefined && protectedClaim(this.item);
+  readonly providers = payees;
   readonly plans = healthPlans;
   readonly error = signal('');
   readonly saving = signal(false);
