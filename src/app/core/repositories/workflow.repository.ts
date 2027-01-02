@@ -13,7 +13,7 @@ import { ages, definitions, healthPlans, validDate, validItem } from '../../work
 import drafts from '../../../../public/data/draft-invoices.json';
 import { localDaysAgo } from '../models/local-date';
 
-const datasetVersion = 10;
+const datasetVersion = 11;
 
 function seedInvoices(): Invoice[] {
   return invoices.map(i => {
@@ -207,7 +207,7 @@ export class WorkflowRepository {
                   : Math.abs(source.paymentReceivedCents);
               if (!validItem(item)) throw new Error('Invalid receipt');
             });
-        } else if (![5, 6, 7, 8, 9].includes(version.version) && version.version !== datasetVersion)
+        } else if (![5, 6, 7, 8, 9, 10].includes(version.version) && version.version !== datasetVersion)
           throw new Error('Dataset update requires reset');
         if (!reset && version && [4, 5, 6].includes(version.version)) {
           await this.records
@@ -221,6 +221,12 @@ export class WorkflowRepository {
               if (!source) throw new Error('Missing claim example');
               item.paymentAmountCents = source.paymentAmountCents;
             });
+        }
+        if (!reset && version && version.version < 11) {
+          const additions = claims.filter(c => c.id >= 'CL-5-3001' && c.id <= 'CL-5-3012');
+          if (additions.some(c => !validItem(c))) throw new Error('Invalid November claim seed');
+          const existing = await this.records.bulkGet(additions.map(c => c.id));
+          await this.records.bulkAdd(additions.filter((_, i) => !existing[i]).map(prepare));
         }
         const prepareRecords = reset || !version || version.version < 8;
         if (reset || version?.version !== datasetVersion) {
@@ -259,7 +265,7 @@ export class WorkflowRepository {
             ),
           );
         }
-        if (reset || version?.version !== datasetVersion) await this.seedDrafts(new Date());
+        if (reset || !version || version.version < 10) await this.seedDrafts(new Date());
         const items = await this.records.toArray();
         for (const item of items) if (item.payee !== undefined) identify(item.payee);
         // A manual invoice may outlive the claim that introduced a local payee.

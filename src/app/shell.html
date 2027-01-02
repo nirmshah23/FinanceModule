@@ -41,6 +41,7 @@
         }
       </div>
     }
+    <button matButton="outlined" [disabled]="busy()" (click)="reset()">Reset demo data</button>
     <span class="live-dot"></span><span class="live-text">DEMO</span>
     <div class="avatar">SA</div>
   </div>

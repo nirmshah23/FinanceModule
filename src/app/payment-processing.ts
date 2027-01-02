@@ -180,21 +180,6 @@ export class PaymentProcessing {
         "Payment voided. Voucher returned to Posted Vouchers.",
       );
   }
-  reset() {
-    if (
-      confirm(
-        "Reset all demo claims, ledger, vouchers, batches, and payments?",
-      )
-    )
-      void this.run(async () => {
-        await this.service.load(true);
-        this.ready.set(true);
-        this.selected.set(new Set());
-        this.editor.set(undefined);
-        this.history.set("");
-        this.releases.set(new Set());
-      }, "Sample vouchers restored.");
-  }
   download(row: Invoice, p: Payment) {
     const amount = (p.amountCents / 100).toFixed(2);
     const isCheck = p.method === "Check";

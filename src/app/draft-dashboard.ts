@@ -5,8 +5,7 @@ import { MatButton } from '@angular/material/button';
 import { materialTable } from './material-table';
 import { WorkflowService } from './core/services/workflow.service';
 import { localDaysAgo } from './core/models/local-date';
-import { payee } from './core/models/invoice';
-import { draftsByCutoff, totals } from './core/models/ledger';
+import { totals } from './core/models/ledger';
 
 @Component({
   selector: 'app-draft-dashboard',
@@ -18,20 +17,16 @@ export class DraftDashboard {
   readonly data = inject(WorkflowService);
   readonly cutoff = signal(localDaysAgo(new Date(), 45));
   readonly labels = {
-    id: 'Voucher number', name: 'Payee', count: 'Claims', net: 'Net amount',
+    name: 'Payee', count: 'Claims', net: 'Net amount',
   };
   readonly columns = Object.keys(this.labels) as (keyof typeof this.labels)[];
   readonly rows = computed(() => {
-    return draftsByCutoff(this.data.drafts(), this.cutoff())
-      .map(i => ({
-        id: i.id, name: payee(i.payeeId).name, count: i.lines!.length,
-        amountCents: i.amountCents,
-      }))
-      .map(row => ({
-        ...row,
-        net: formatCurrency(row.amountCents / 100, 'en-US', '$', 'USD'),
-      }));
+    return this.data.draftPreview(this.cutoff()).map(group => ({
+      name: group.name, count: group.claims.length, amountCents: group.net,
+      net: formatCurrency(group.net / 100, 'en-US', '$', 'USD'),
+    }));
   });
+  readonly count = computed(() => this.rows().reduce((sum, row) => sum + row.count, 0));
   readonly net = computed(() => totals(this.rows().map(row => row.amountCents)).net);
 
   reset() {

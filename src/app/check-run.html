@@ -1,4 +1,4 @@
-﻿<main>
+<main>
   <header>
     <div>
       <small>Voucher Processing · Simulation</small>
@@ -9,7 +9,7 @@
   @if (result(); as paid) {
     <section role="status">
       <h2>{{ paid.net / 100 | currency }} issued</h2>
-      <p>Vouchers posted this run: {{ posted().length }}</p>
+      <p>Drafts created: {{ drafted() }} · Vouchers posted this run: {{ posted().length }}</p>
       <p>Batches created: {{ created() }} · Batches paid: {{ paid.batches }}</p>
       <p>Checks: {{ paid.checks }} · {{ paid.check / 100 | currency }}</p>
       <p>ACH payments: {{ paid.achCount }} · {{ paid.ach / 100 | currency }}</p>
@@ -19,8 +19,10 @@
       </footer>
     </section>
   } @else {
-    <mat-stepper #wizard linear [inert]="busy() || !!error()" animationDuration="0ms"
+    <mat-stepper #wizard linear labelPosition="bottom" [inert]="busy() || !!error()" animationDuration="0ms"
       (selectionChange)="change($event.selectedIndex); $event.selectedStep.completed = false">
+      <ng-template matStepperIcon="edit" let-index="index">{{ index + 1 }}</ng-template>
+      <ng-template matStepperIcon="done" let-index="index">{{ index + 1 }}</ng-template>
       @for (title of titles; track title) {
         <mat-step [label]="title" [completed]="false" />
       }
@@ -30,7 +32,7 @@
     } @else {
       <section [attr.aria-busy]="busy()">
         <h2 aria-live="polite">{{ titles[stage()] }}</h2>
-        <p>{{ ['Select draft vouchers with all claims received by ' + (cutoff | date:'mediumDate') + '.',
+        <p>{{ ['Select payees to create one draft each from available claims received by ' + (cutoff | date:'mediumDate') + '.', 'Select draft vouchers with all claims received by ' + (cutoff | date:'mediumDate') + '.',
           'Select posted vouchers to combine into one batch.',
           'Select pending batches to pay by each payee’s preferred method.'][stage()] }}</p>
         <div class="scroll">
@@ -43,20 +45,36 @@
                   (change)="selectAll($event.checked)" />
               </th>
               <td mat-cell *matCellDef="let row">
-                <mat-checkbox [aria-label]="'Select ' + row.id" [disabled]="busy() || !row.eligible"
+                <mat-checkbox [aria-label]="'Select ' + (stage() === 0 ? row.name : row.id)" [disabled]="busy() || !row.eligible"
                   [checked]="selected().has(row.id)" (change)="toggle(row.id)" />
               </td>
             </ng-container>
-            <ng-container matColumnDef="id">
-              <th mat-header-cell *matHeaderCellDef>{{ stage() === 2 ? 'Batch reference' : 'Voucher number' }}</th>
+            <ng-container matColumnDef="group">
+              <th mat-header-cell *matHeaderCellDef>Payee</th>
               <td mat-cell *matCellDef="let row">
-                @if (stage() === 1) {
+                <details>
+                  <summary>{{ row.name }}</summary>
+                  @for (claim of row.claims; track claim.id) {
+                    <p>{{ claim.id }} · {{ claim.receivedDate | date:'mediumDate' }} · {{ claim.healthPlan }} · {{ claim.ledger.balance / 100 | currency }}</p>
+                  }
+                </details>
+                @if (!row.positive) { <small>Needs a positive claim before posting</small> }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="claimCount">
+              <th mat-header-cell *matHeaderCellDef>Claims</th>
+              <td mat-cell *matCellDef="let row">{{ row.claims.length }}</td>
+            </ng-container>
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef>{{ stage() === 3 ? 'Batch reference' : 'Voucher number' }}</th>
+              <td mat-cell *matCellDef="let row">
+                @if (stage() === 2) {
                   {{ row.id }}
                   @if (row.recent) { <small>Posted this run</small> }
                 } @else {
                   <details>
                     <summary>{{ row.id }}</summary>
-                    @if (stage() === 0) {
+                    @if (stage() === 1) {
                       @for (line of row.rows[0].lines; track line.id) {
                         <p>{{ line.id }} · {{ line.plan }} · {{ line.amount / 100 | currency }}</p>
                       }
@@ -86,13 +104,19 @@
               <th mat-header-cell *matHeaderCellDef>Method</th>
               <td mat-cell *matCellDef="let row">{{ payee(row.rows[0].payeeId).method }}</td>
             </ng-container>
+            <ng-container matColumnDef="analytics">
+              <th mat-header-cell *matHeaderCellDef>Review</th>
+              <td mat-cell *matCellDef="let row">
+                <app-voucher-analytics [voucher]="row.rows[0]" />
+              </td>
+            </ng-container>
             <ng-container matColumnDef="count">
               <th mat-header-cell *matHeaderCellDef>Vouchers</th>
               <td mat-cell *matCellDef="let row">{{ row.rows.length }}</td>
             </ng-container>
             @for (key of ['check','ach','net']; track key) {
               <ng-container [matColumnDef]="key">
-                <th mat-header-cell *matHeaderCellDef>{{ key === 'check' ? 'Checks' : key === 'ach' ? 'ACH' : stage() ? 'Total' : 'Net amount' }}</th>
+                <th mat-header-cell *matHeaderCellDef>{{ key === 'check' ? 'Checks' : key === 'ach' ? 'ACH' : stage() > 1 ? 'Total' : 'Net amount' }}</th>
                 <td mat-cell *matCellDef="let row">{{ row[key] / 100 | currency }}</td>
               </ng-container>
             }
@@ -101,22 +125,23 @@
           </table>
         </div>
         @if (!rows().length) {
-          <p role="status">{{ busy() ? 'Loading…' : ['No drafts meet this cut-off.', 'No posted vouchers available.', 'No pending batches to pay.'][stage()] }}</p>
+          <p role="status">{{ busy() ? 'Loading…' : ['No available claims meet this cut-off.', 'No drafts meet this cut-off.', 'No posted vouchers available.', 'No pending batches to pay.'][stage()] }}</p>
         }
         <footer>
-          <strong role="status">{{ chosen().length }} {{ stage() === 2 ? 'batches' : 'vouchers' }} selected · {{ summary().net / 100 | currency }}
-            @if (stage() === 2) {
+          <strong role="status">{{ chosen().length }} {{ stage() === 3 ? 'batches' : stage() === 0 ? 'payees' : 'vouchers' }} selected · {{ selectedNet() / 100 | currency }}
+            @if (stage() === 0) { <small>{{ selectedClaims().length }} claims</small> }
+            @if (stage() === 3) {
               <small>{{ members().length }} payments · Checks {{ summary().check / 100 | currency }} · ACH {{ summary().ach / 100 | currency }}</small>
             }
           </strong>
           @if (stage()) { <button matButton [disabled]="busy()" (click)="wizard.previous()">Back</button> }
-          @if (stage() < 2) { <button matButton [disabled]="busy()" (click)="advance(wizard)">Skip</button> }
+          @if (stage() < 3) { <button matButton [disabled]="busy()" (click)="advance(wizard)">Skip</button> }
           <button matButton="filled" [disabled]="busy() || !chosen().length" (click)="submit(wizard)">
-            {{ stage() === 2 ? 'Issue Payments' : 'Next' }}
+            {{ stage() === 3 ? 'Issue Payments' : 'Next' }}
           </button>
         </footer>
       </section>
-      <p>Confirmed steps are saved in this browser. Back and Exit preserve completed actions.</p>
+      <p>Next saves your changes immediately. Only Issue Payments asks for confirmation. Back and Exit preserve completed actions.</p>
     }
   }
 </main>

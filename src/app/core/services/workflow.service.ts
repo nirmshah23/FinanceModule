@@ -6,6 +6,7 @@ import {
   seedTasks,
 } from '../repositories/workflow.repository';
 import { Plan, TaskDetails, WorkflowState, WorkItem } from '../models/workflow';
+import { availableClaims, draftGroups } from '../models/ledger';
 import { employeeById, employees } from '../../employees';
 import { ages, goalMet, taskDueRange, snapshot, validDate, validItem } from '../../workflow';
 
@@ -14,6 +15,9 @@ export class WorkflowService {
   private repository = inject(WorkflowRepository);
   private state = signal<WorkflowState>({ drafts: [], items: seedItems, plans: {}, tasks: seedTasks });
   readonly drafts = computed(() => this.state().drafts);
+  draftPreview(cutoff: string) {
+    return draftGroups(availableClaims(this.state().items, cutoff));
+  }
   readonly warning = signal('');
   readonly period = signal(0);
   readonly busy = signal(true);

@@ -2,7 +2,7 @@
 
 Open Finance Ledger after Claims. Available Claims, Draft Vouchers and Posted Vouchers show counts, positive and negative totals and signed net amounts. All activity is simulated in the browser.
 
-A fresh browser profile shows 49 available claims. Reloading restores saved claims and voucher reservations from browser storage.
+A fresh browser profile shows 61 available claims totaling $31,834.13. A November 18, 2026 cut-off includes 12 available claims (CL-5-3001 through CL-5-3012) received November 2 through 17 across four payees, totaling $3,600.00. Reloading restores saved claims and voucher reservations from browser storage.
 
 Draft and posted vouchers share an Angular Material table. Expanding a voucher opens a full-width detail row with its claim lines. The column headers identify the voucher number, payee and status, net amount and actions. Drafts include a selection column. Posted vouchers include a payment column.
 
@@ -38,4 +38,4 @@ On fresh data or after a confirmed reset, select these claim numbers.
 
 Schema 5 adds vouchers to finance-management-demo. Dataset 8 adds claim Received Dates, payee IDs and embedded ledger balances and reservations. Existing amounts and edits survive migration. Existing claims use matching fictional Received Dates or November 1, 2026 for unmatched arrivals. New names receive a stable local ID and a simulated Check preference. The initial import copies legacy vouchers with batch and payment history once, retaining the old database. A marker prevents repeat imports. Related balance, status and voucher writes share a transaction.
 
-Reset voucher demo data restores claims and vouchers together while preserving Revenue, goals and tasks. Workflow reset also restores those other records. Neither reset restarts the claim voucher sequence.
+The [top-bar reset](workflow.md#storage-and-reset) preserves the claim voucher sequence.

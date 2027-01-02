@@ -239,19 +239,6 @@ export class App {
     await removal;
     this.notice(this.data.warning() || 'Goal removed');
   }
-  async reset() {
-    if (
-      !confirm(
-        'Restore demo items, ledger, vouchers, payments and sample tasks? This removes your edits, goals, added tasks and arrivals in this browser.',
-      )
-    )
-      return;
-    await this.data.reset();
-    if (!this.data.warning()) {
-      this.period.set(0);
-      this.notice('Demo data restored');
-    }
-  }
   async refresh(i: number) {
     await this.data.addArrival(i);
     this.notice(

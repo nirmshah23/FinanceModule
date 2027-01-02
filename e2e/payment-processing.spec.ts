@@ -1,5 +1,39 @@
 import { test, expect } from '@playwright/test';
 
+test('the only data reset is in the top bar and can be canceled', async ({page}) => {
+  await page.setViewportSize({width:1024,height:768});
+  await page.goto('/');
+  const reset = page.getByRole('banner').getByRole('button',{name:'Reset demo data'});
+  await expect(reset).toBeEnabled();
+  await expect(page.getByRole('button',{name:/reset.*data/i})).toHaveCount(1);
+  const period = page.getByRole('group',{name:'Compare today with'}).getByRole('button').last();
+  await period.click();
+  page.once('dialog', dialog => dialog.dismiss());
+  await reset.press('Enter');
+  await expect(period).toHaveAttribute('aria-pressed','true');
+});
+
+test('a failed reset keeps the current view and allows retry', async ({page}) => {
+  await page.goto('/');
+  const reset = page.getByRole('banner').getByRole('button',{name:'Reset demo data'});
+  await expect(reset).toBeEnabled();
+  const periods = page.getByRole('group',{name:'Compare today with'}).getByRole('button');
+  await periods.last().click();
+  await page.evaluate(() => {
+    const clear = IDBObjectStore.prototype.clear;
+    IDBObjectStore.prototype.clear = function () {
+      IDBObjectStore.prototype.clear = clear;
+      throw new DOMException('Storage unavailable', 'AbortError');
+    };
+  });
+  page.on('dialog', dialog => dialog.accept());
+  await reset.click();
+  await expect(page.getByText(/Could not reset demo data/)).toBeVisible();
+  await expect(periods.last()).toHaveAttribute('aria-pressed','true');
+  await reset.click();
+  await expect(periods.first()).toHaveAttribute('aria-pressed','true');
+});
+
 test('process a mixed batch, download, void and retain voucher history', async ({page}) => {
   await page.setViewportSize({width:1024,height:768});
   await page.goto('/#/payment-processing');
@@ -52,7 +86,8 @@ test('process a mixed batch, download, void and retain voucher history', async (
   await step('Posted Vouchers');
   await first.getByRole('button',{name:'Delete'}).click();
   await expect(first).toHaveCount(0);
-  await page.getByRole('button',{name:'Reset voucher demo data'}).click();
+  await expect(page.getByRole('button',{name:/reset.*data/i})).toHaveCount(1);
+  await page.getByRole('banner').getByRole('button',{name:'Reset demo data'}).press('Enter');
   await expect(first.getByRole('checkbox')).toBeVisible();
   await all.check();
   await page.getByText('Create batch').click();

@@ -8,6 +8,22 @@ import { Invoice, Line } from './core/models/invoice';
 import { WorkflowService } from './core/services/workflow.service';
 import { InvoiceRepository } from './core/repositories/invoice.repository';
 import { WorkflowRepository } from './core/repositories/workflow.repository';
+import { availableClaims } from './core/models/ledger';
+
+it('adds November claims once on upgrade and restores them on reset', async () => {
+  const store = TestBed.inject(WorkflowRepository);
+  const items = store.db.table('items');
+  await items.where('id').startsWith('CL-5-3').delete();
+  await items.update('CL-5-0001', { days: 9 });
+  await store.db.table('metadata').put({ key: 'dataset', version: 10 });
+  const upgraded = await store.load();
+  const early = availableClaims(upgraded.items, '2026-11-17');
+  expect(early).toHaveLength(12);
+  expect(early.reduce((sum, c) => sum + c.ledger!.balance, 0)).toBe(360000);
+  expect(upgraded.items.find(c => c.id === 'CL-5-0001')?.days).toBe(9);
+  expect(await store.load()).toEqual(upgraded);
+  expect(availableClaims((await store.load(true)).items, '2026-11-17')).toEqual(early);
+});
 
 const sample = (id: string, amount: number, received = '2026-12-01'): Line => ({
   id,

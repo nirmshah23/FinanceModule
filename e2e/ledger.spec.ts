@@ -9,7 +9,7 @@ test('post a partial recovery and pay and void a positive voucher', async ({ pag
       .getByRole('link', { name: new RegExp(name) })
       .first()
       .click();
-  await expect(page.getByText('Available Claims (49)')).toBeVisible();
+  await expect(page.getByText('Available Claims (61)')).toBeVisible();
   for (const id of ['0002', '0009', '0016', '0023', '0003'])
     await page.getByLabel('Select CL-5-' + id).check();
   await button('Create vouchers').click();
@@ -128,7 +128,7 @@ test('Available Claims totals follow filters and the inclusive cut-off', async (
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto('/#/ledger');
   const card = page.getByRole('link', { name: /Available Claims/ });
-  await expect(card).toContainText('Available Claims (49)');
+  await expect(card).toContainText('Available Claims (61)');
   const rows = page.locator('tbody tr');
   const dates = await rows.locator('td:nth-child(3)').allTextContents();
   await page.getByLabel('Select all filtered claims').check();

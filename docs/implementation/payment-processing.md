@@ -1,4 +1,4 @@
-﻿# Voucher Processing
+# Voucher Processing
 
 Use the three links within Voucher Processing to move between stages. The counts show posted vouchers, pending batches and active payments respectively.
 
@@ -6,17 +6,20 @@ Use the three links within Voucher Processing to move between stages. The counts
 2. **Pending batches** shows each batch with its members, count and total. Mark individual vouchers or use Select all for release to check or clear the entire batch. Release selected returns those vouchers to Posted Vouchers and removes an empty batch. Delete batch releases all members after confirmation. Clear release selections before paying. Pay batch issues one simulated payment per voucher in a single transaction using each payee's fixed Check or ACH preference.
 3. **Issued payments** offers a non-negotiable text check or simulated ACH credit CSV for each payment. Void payment returns the voucher to Posted Vouchers. A subsequent payment receives a new reference.
 
-History on posted and paid vouchers retains the amount, recipient, method, payment reference, batch reference when available and local issue and void times. Vouchers and activity persist in this browser profile. Reset voucher demo data requires confirmation and restores claims, ledger, vouchers, batches and payments together. Revenue, goals and tasks are preserved.
+History on posted and paid vouchers retains the amount, recipient, method, payment reference, batch reference when available and local issue and void times. Vouchers and activity persist in this browser profile. Use the [top-bar reset](workflow.md#storage-and-reset) to restore all demo data.
 
 ## Check Run
 
-Choose **Start Check Run** on the [Draft Vouchers dashboard](workflow.md#draft-vouchers). Each confirmed step saves immediately in this browser. Back and Exit preserve completed work. Skip either of the first two steps to continue earlier work. Leaving or reloading clears unconfirmed selections and starts a new run summary.
+The step indicator keeps all steps numbered as you move forward or return to an earlier step.
 
-1. **Post Vouchers** uses the dashboard cut-off and [ledger posting rules](finance-ledger.md#posting-and-settlement). Expand a voucher to review claims. Select drafts and choose Next to review disbursements and final settlements.
-2. **Create Batch** lists all available posted vouchers, including manual vouchers. Newly posted vouchers are marked. Choose Next to combine the selection into one pending batch.
-3. **Issue Payments** lists all pending batches. Expand a batch to inspect its members. Confirm to issue one simulated check or ACH payment per voucher using the payee preference. All selected batches share a transaction. If another tab changes a batch, refresh and review the selection again.
+Choose **Start Check Run** on the [Draft Vouchers dashboard](workflow.md#draft-vouchers). Next saves draft creation, posting and batch creation immediately in this browser. Only Issue Payments asks for confirmation. Back and Exit preserve completed work. Skip any of the first three steps to continue earlier work. Leaving or reloading clears unsaved selections and starts a new run summary.
 
-The completion screen counts postings and batch creations in this run and reports payments by method for the selected batches. View Issued Payments opens the payment downloads.
+1. **Create Drafts** shows available claims grouped by payee. Expand a payee to review claims. Next creates one ledger draft per selected payee and reserves the listed claims.
+2. **Post Vouchers** includes new and existing drafts with all claims received by the cut-off. It follows the [ledger posting rules](finance-ledger.md#posting-and-settlement). Expand a voucher to review claims. Select drafts and choose Next to post them and apply any automatic settlements.
+3. **Create Batch** lists all available posted vouchers, including manual vouchers. Newly posted vouchers are marked. Select [Analytics](#payee-analytics) on any row to review that voucher without changing your selection. Choose Next to combine the selection into one pending batch.
+4. **Issue Payments** lists all pending batches. Expand a batch to inspect its members. Confirm to issue one simulated check or ACH payment per voucher using the payee preference. All selected batches share a transaction. If another tab changes a batch, refresh and review the selection again.
+
+The completion screen counts drafts created, vouchers posted and batches created in this run and reports payments by method for the selected batches. View Issued Payments opens the payment downloads.
 
 ## Voucher types
 
@@ -26,7 +29,7 @@ Posted vouchers, pending batches and issued payments show the type alongside the
 
 ## Payee analytics
 
-Select Analytics on a posted voucher in Voucher Processing or Finance Ledger. The report compares its signed net amount with all other paid vouchers for the same Payee ID across voucher types. It shows payment dates, voucher IDs, types, methods, amounts and assessments. Select Outliers only to narrow the history without recalculating the range.
+Select Analytics on a posted voucher in Voucher Processing, Finance Ledger or the Create Batch step of Check Run. The report compares its signed net amount with all other paid vouchers for the same Payee ID across voucher types. It shows payment dates, voucher IDs, types, methods, amounts and assessments. Select Outliers only to narrow the history without recalculating the range.
 
 The demo assumes a normal distribution. It computes the mean and population standard deviation across the full comparison history, including historical outliers. Amounts strictly below the mean minus three standard deviations or above the mean plus three standard deviations are flagged. The calculations use cents and round only for currency display. Without at least two distinct payments the assessment is Unrated. Flags do not block payment.
 

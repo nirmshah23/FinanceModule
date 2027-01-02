@@ -7,7 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Claim, totals, ready, line } from './core/models/ledger';
+import { Claim, totals, ready, line, availableClaims } from './core/models/ledger';
 import { Invoice, activePayment } from './core/models/invoice';
 import {
   LEDGER,
@@ -70,15 +70,7 @@ export class Ledger {
   expanded = signal('');
   target = '';
   filters = signal<Record<string, string>>({});
-  unreserved = computed(() =>
-    this.data()
-      .claims.filter((c) => c.ledger?.balance && !c.ledger.reserved)
-      .sort((a, b) => a.receivedDate!.localeCompare(b.receivedDate!) || a.id.localeCompare(b.id)),
-  );
-  available = computed(() => {
-    const cutoff = this.filters()['cutoff'];
-    return cutoff ? this.unreserved().filter((c) => c.receivedDate! <= cutoff) : this.unreserved();
-  });
+  available = computed(() => availableClaims(this.data().claims, this.filters()['cutoff']));
   drafts = computed(() => this.data().invoices.filter((i) => !i.posted));
   posted = computed(() => this.data().invoices.filter((i) => i.posted));
   readonly voucherRows = computed(() => {

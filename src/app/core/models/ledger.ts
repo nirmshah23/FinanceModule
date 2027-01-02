@@ -1,6 +1,26 @@
 ﻿import { Invoice, Line, Allocation, identify } from './invoice';
 import { WorkItem } from './workflow';
 export type Claim = Extract<WorkItem, { payee: string }>;
+export function availableClaims(items: WorkItem[], cutoff?: string): Claim[] {
+  return items.filter((item): item is Claim =>
+    item.payee !== undefined && !!item.ledger?.balance && !item.ledger.reserved &&
+    (!cutoff || item.receivedDate! <= cutoff)
+  ).sort((a, b) => a.receivedDate!.localeCompare(b.receivedDate!) || a.id.localeCompare(b.id));
+}
+
+export function draftGroups(claims: Claim[]) {
+  const groups = new Map<string, Claim[]>();
+  for (const claim of claims) {
+    const id = claim.payeeId!;
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id)!.push(claim);
+  }
+  return Array.from(groups, ([id, members]) => ({
+    id, name: members[0].payee, claims: members,
+    ...totals(members.map(c => c.ledger!.balance)),
+  }));
+}
+
 export function draftsByCutoff(drafts: Invoice[], cutoff: string) {
   return drafts.map(invoice => ({
     invoice,

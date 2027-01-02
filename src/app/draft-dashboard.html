@@ -4,7 +4,7 @@
       <div class="dept-icon" aria-hidden="true">&#128196;</div>
       <div>
         <h2 class="dept-title" id="draft-title">Draft Vouchers</h2>
-        <div class="dept-sub">All claims received on or before the cut-off</div>
+        <div class="dept-sub">Preview of available Finance Ledger claims by payee</div>
       </div>
     </div>
   </header>
@@ -12,7 +12,7 @@
     <label>Cut-off Date
       <input #date type="date" required [value]="cutoff()" (input)="cutoff.set(date.value)" />
     </label>
-    <button matButton (click)="reset()">Reset to 45 days ago</button>
+    <button matButton (click)="reset()">Reset Cut-off Date</button>
   </div>
   @if (!cutoff()) {
     <p role="status">Choose a valid cut-off date.</p>
@@ -30,10 +30,10 @@
       </table>
     </div>
     @if (!rows().length) {
-      <p>No draft vouchers meet this cut-off.</p>
+      <p>No available claims meet this cut-off.</p>
     }
     <footer>
-      <strong role="status">{{ rows().length }} draft {{ rows().length === 1 ? 'voucher' : 'vouchers' }} &middot; {{ net() / 100 | currency }} net</strong>
+      <strong role="status">{{ rows().length }} {{ rows().length === 1 ? 'payee' : 'payees' }} &middot; {{ count() }} {{ count() === 1 ? 'claim' : 'claims' }} &middot; {{ net() / 100 | currency }} net</strong>
       <a matButton routerLink="/check-run" [queryParams]="{ cutoff: cutoff() }">Start Check Run</a>
     </footer>
   }
