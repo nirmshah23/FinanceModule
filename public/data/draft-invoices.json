@@ -1,0 +1,6 @@
+[
+  {"id":"INV-S101","payeeId":"provider-1","claims":[{"id":"CL-S1011","days":82,"amountCents":124000},{"id":"CL-S1012","days":74,"amountCents":-13500}]},
+  {"id":"INV-S102","payeeId":"provider-2","claims":[{"id":"CL-S1021","days":59,"amountCents":62875}]},
+  {"id":"INV-S103","payeeId":"provider-5","claims":[{"id":"CL-S1031","days":52,"amountCents":87000},{"id":"CL-S1032","days":45,"amountCents":32500}]},
+  {"id":"INV-S104","payeeId":"provider-6","claims":[{"id":"CL-S1041","days":48,"amountCents":32400},{"id":"CL-S1042","days":22,"amountCents":12800}]}
+]

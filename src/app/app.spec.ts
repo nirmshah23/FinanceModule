@@ -60,7 +60,7 @@ describe('Finance workflows', () => {
     await TestBed.inject(Router).navigateByUrl('/');
     await fixture.whenStable();
     const page: HTMLElement = fixture.nativeElement;
-    expect(page.querySelectorAll('.dept-grid .dept-card')).toHaveLength(2);
+    expect(page.querySelectorAll('.dept-grid .dept-card')).toHaveLength(4);
     const tasks = page.querySelector('app-task-dashboard')!;
     expect(tasks.querySelector('.dept-title')?.textContent).toBe('Task');
     expect(tasks.textContent).not.toMatch(/new task|add task/i);
@@ -97,7 +97,7 @@ describe('Finance workflows', () => {
     await click('.listing a');
     expect(page.textContent).toContain('Today vs Last Month');
     await click('.dept-stat');
-    expect(page.querySelectorAll('.listing tbody tr')).toHaveLength(136);
+    expect(page.querySelectorAll('.listing tbody tr')).toHaveLength(143);
     await click('.listing a');
     await click('.kpi');
     expect(headers()[2]).toBe('Payee / Member');
@@ -177,7 +177,7 @@ it('keeps saved work when converting the revenue queues', async () => {
   await repo.save('premium-3:0', { goal: 7 });
   await db.table('metadata').put({ key: 'dataset', version: 1 });
   const migrated = await repo.load();
-  expect(migrated.items).toHaveLength(137);
+  expect(migrated.items).toHaveLength(144);
   expect(migrated.items).toContainEqual(
     expect.objectContaining({
       id: 'CAP-extra',
@@ -260,10 +260,10 @@ it('seeds once, persists edits and restores demo data', async () => {
   await repo.save('claim-1:4', { goal: 5, direction: 'higher' });
   await repo.add({ ...seedItems[0], id: 'extra' });
   const saved = await repo.load();
-  expect(saved.items).toHaveLength(263);
+  expect(saved.items).toHaveLength(270);
   expect(saved.plans['claim-1:4']).toEqual({ goal: 5, direction: 'higher' });
   const reset = await repo.load(true);
-  expect(reset.items).toHaveLength(262);
+  expect(reset.items).toHaveLength(269);
   expect(reset.plans).toEqual({});
 });
 
@@ -291,7 +291,7 @@ it('edits individual entries, reconciles queue counts and resets saved changes',
   expect(rows[2].history.at(-1)?.[4]).toBe(rows[2].records.length);
   expect(service.board().cards[0].total).toBe(claims.total);
   const saved = await TestBed.inject(WorkflowRepository).load();
-  expect(saved.items).toHaveLength(262);
+  expect(saved.items).toHaveLength(269);
   expect(saved.items).toContainEqual({...changed,payeeId:'local-demo%20clinic'});
   expect(saved.items).toContainEqual(paid);
   await service.reset();
@@ -320,7 +320,7 @@ it('saves a batch together and rolls back missing or invalid entries', async () 
     expect(service.item(item.id)).toEqual(item);
     expect(saved.items).toContainEqual(item);
   }
-  expect(saved.items).toHaveLength(262);
+  expect(saved.items).toHaveLength(269);
   await service.reset();
 });
 

@@ -2,7 +2,17 @@
 
 The Angular app opens at / with Claims and Revenue. Open Finance-Workflow.html directly for an offline snapshot of the production build. Both use the same fictional December 30, 2026 reporting date. Workflow and listing links use hash routes so browser history and direct links work in the standalone preview.
 
-Claims, Revenue and Task use the same 18 px title style from the [dashboard UI standards](../standards/workflow-dashboard.md).
+Claims, Revenue, Draft Invoices and Task use the same 18 px title style from the [dashboard UI standards](../standards/workflow-dashboard.md).
+
+## Draft Invoices
+
+Draft Invoices and Task share the second row when the content area exceeds 1190 px. They stack on narrower screens.
+
+The Workflow card lists unposted claim vouchers from [Finance Ledger](finance-ledger.md), oldest qualifying date first. The cut-off defaults to 45 calendar days before the browser's local date, independent of the simulated reporting date. Reset to 45 days ago restores that default.
+
+A draft qualifies when its latest claim received date falls on or before the cut-off. This illustrative rule keeps the whole invoice together. The count and net include only listed drafts, with recoveries subtracted in integer cents. View all draft vouchers opens the unfiltered ledger.
+
+On first load, upgrade or demo reset, seven fictional claims populate four drafts. The latest claims are 74, 59, 45 and 22 days old at seeding, so three drafts initially qualify for a combined $2,928.75. Stored dates stay fixed across reloads.
 
 ## Interactions
 

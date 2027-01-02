@@ -260,11 +260,14 @@
             </div>
           </section>
         }
+        @if (!data.warning()) {
+          <app-draft-dashboard />
+        }
+        <app-task-dashboard
+          (share)="share(sharing, $event)"
+          (openTasks)="open(panel, $event.row, $event.index, 'Tasks')"
+        />
       </div>
-      <app-task-dashboard
-        (share)="share(sharing, $event)"
-        (openTasks)="open(panel, $event.row, $event.index, 'Tasks')"
-      />
     }
     <footer>
       <span>Simulated data · {{ date(0) }} vs {{ date(1) }}</span>

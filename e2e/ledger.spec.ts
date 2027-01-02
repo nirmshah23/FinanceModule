@@ -14,7 +14,8 @@ test('post a partial recovery and pay and void a positive voucher', async ({ pag
     await page.getByLabel('Select CL-5-' + id).check();
   await button('Create vouchers').click();
   await go('Draft Vouchers');
-  await expect(page.locator('.voucher-row')).toHaveCount(2);
+  const created = page.locator('.voucher-row').filter({hasText: /INV-0/});
+  await expect(created).toHaveCount(2);
   await expect(page.locator('.voucher-table > thead th')).toHaveText([
     'Select', 'Voucher number', 'Payee / Status', 'Net amount', 'Actions',
   ]);
@@ -22,7 +23,7 @@ test('post a partial recovery and pay and void a positive voucher', async ({ pag
   for (const width of [1024, 1150, 1440]) {
     await page.setViewportSize({width, height: 768});
     for (const name of ['Add claims', 'Post', 'Delete']) {
-      const positions = await page.locator('.voucher-row').getByRole('button', {name, exact:true})
+      const positions = await created.getByRole('button', {name, exact:true})
         .evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().x));
       expect(positions).toHaveLength(2);
       expect(positions[0]).toBeCloseTo(positions[1], 0);
@@ -31,7 +32,7 @@ test('post a partial recovery and pay and void a positive voucher', async ({ pag
       rows.every(row => row.scrollWidth <= row.clientWidth))).toBe(true);
   }
   await page.setViewportSize({width:1024, height:768});
-  for (const box of await page.locator('.voucher-row input').all()) await box.check();
+  for (const box of await created.locator('input').all()) await box.check();
   await button('Post selected (2)').click();
   await expect(page.getByText('Vouchers posted.')).toBeVisible();
   await go('Available Claims');
@@ -46,11 +47,11 @@ test('post a partial recovery and pay and void a positive voucher', async ({ pag
   await button('Void payment').click();
   await go('Finance Ledger');
   await go('Posted Vouchers');
-  await button('Delete').click();
+  await page.locator('.voucher-row').filter({hasText:'Clover Hill Pediatrics'}).getByRole('button',{name:'Delete'}).click();
   await expect(page.getByText('Voucher returned to drafts.')).toBeVisible();
   await page.reload();
   await go('Draft Vouchers');
-  await button('Delete').click();
+  await page.locator('.voucher-row').filter({hasText:'Clover Hill Pediatrics'}).getByRole('button',{name:'Delete'}).click();
   await expect(page.getByText('Draft deleted.')).toBeVisible();
   await go('Available Claims');
   await expect(page.getByLabel('Select CL-5-0003')).toBeVisible();
@@ -77,14 +78,15 @@ test('filter, extend a draft and settle a zero voucher without payment', async (
   await button('Create vouchers').click();
   await expect(page.getByText('Draft vouchers created.')).toBeVisible();
   await view('Draft Vouchers');
-  await button('Add claims').click();
+  const draft = page.locator('.voucher-row').filter({hasText:'Elm Ridge Labs'});
+  await draft.getByRole('button',{name:'Add claims'}).click();
   await page.getByLabel('Select CL-5-0008').check();
   await button('Add to existing voucher').click();
   await expect(page.getByText('Claims added.')).toBeVisible();
   await view('Draft Vouchers');
-  await page.getByRole('button', { name: /INV-/ }).click();
+  await draft.getByRole('button', { name: /INV-/ }).click();
   await expect(page.locator('.mat-column-details tbody tr')).toHaveCount(2);
-  await button('Post').click();
+  await draft.getByRole('button',{name:'Post',exact:true}).click();
   await expect(page.getByText('Vouchers posted.')).toBeVisible();
   await view('Posted Vouchers');
   await expect(page.locator('.voucher-table > thead th')).toHaveText([
@@ -160,7 +162,7 @@ test('deleting a posted claim voucher in processing returns it to drafts', async
   await button('Create vouchers').click();
   await go('Draft Vouchers');
   page.once('dialog', d => d.accept());
-  await button('Post').click();
+  await page.locator('.voucher-row').filter({hasText:'Clover Hill Pediatrics'}).getByRole('button',{name:'Post',exact:true}).click();
   await expect(page.getByText('Vouchers posted.')).toBeVisible();
   await go('Voucher Processing');
   const row = page.getByRole('row').filter({hasText:'Clover Hill Pediatrics'});
@@ -176,5 +178,5 @@ test('deleting a posted claim voucher in processing returns it to drafts', async
   await page.reload();
   await go('Finance Ledger');
   await go('Draft Vouchers');
-  await expect(page.locator('.voucher-row')).toContainText('Clover Hill Pediatrics');
+  await expect(page.locator('.voucher-row').filter({hasText:'Clover Hill Pediatrics'})).toHaveCount(1);
 });

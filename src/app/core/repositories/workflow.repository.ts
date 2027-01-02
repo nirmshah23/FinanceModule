@@ -1,5 +1,5 @@
-import { Invoice, identify, validateDetails } from '../models/invoice';
-import { prepare, protectedClaim, cleared } from '../models/ledger';
+import { Invoice, payee, identify, validateDetails } from '../models/invoice';
+import { line, totals, prepare, protectedClaim, cleared } from '../models/ledger';
 import invoices from '../../../../public/data/invoices.json';
 import { Injectable } from '@angular/core';
 import Dexie from 'dexie';
@@ -10,7 +10,10 @@ import capitation from '../../../../public/data/capitation-revenue.json';
 import { Plan, QueueTask, WorkflowState, WorkItem } from '../models/workflow';
 import { ages, definitions, healthPlans, validDate, validItem } from '../../workflow';
 
-const datasetVersion = 9;
+import drafts from '../../../../public/data/draft-invoices.json';
+import { localDaysAgo } from '../models/local-date';
+
+const datasetVersion = 10;
 
 function seedInvoices(): Invoice[] {
   return invoices.map(i => {
@@ -78,12 +81,37 @@ export class WorkflowRepository {
   get invoices() {
     return this.db.table<Invoice, string>('invoices');
   }
+  private async seedDrafts(today: Date) {
+    for (const draft of drafts) {
+      if (await this.invoices.get(draft.id)) continue;
+      const provider = payee(draft.payeeId);
+      const items = draft.claims.map(({id, days, amountCents}, index) => prepare({
+        id, queueId: 'claim-5', days, healthPlan: healthPlans[index],
+        payee: provider.name, receivedDate: localDaysAgo(today, days),
+        paymentDueDate: localDaysAgo(today, days - 30), paymentAmountCents: amountCents,
+        paymentDate: null, fundTransferDate: null, remittanceSent: false,
+      }));
+      if (!draft.id || !items.length || items.some(item => !validItem(item)))
+        throw Error('Invalid draft seed');
+      const lines = items.map(line);
+      await this.invoices.add({
+        id: draft.id, payeeId: provider.id, voucherTypeId: 'claims',
+        description: 'Claims ? ' + provider.name, lines,
+        amountCents: totals(lines.map(item => item.amount)).net,
+        revision: 1, deleted: false, payments: [],
+      });
+      await this.records.bulkAdd(items.map(item => ({
+        ...item, ledger: { ...item.ledger!, reserved: draft.id },
+      })));
+    }
+  }
   async resetFinance() {
     await this.db.transaction('rw', this.records, this.invoices, async () => {
       await this.records.where('queueId').startsWith('claim-').delete();
       await this.records.bulkAdd(claims.map(prepare));
       await this.invoices.clear();
       await this.invoices.bulkAdd(seedInvoices());
+      await this.seedDrafts(new Date());
     });
   }
   private async legacy() {
@@ -179,7 +207,7 @@ export class WorkflowRepository {
                   : Math.abs(source.paymentReceivedCents);
               if (!validItem(item)) throw new Error('Invalid receipt');
             });
-        } else if (![5, 6, 7, 8].includes(version.version) && version.version !== datasetVersion)
+        } else if (![5, 6, 7, 8, 9].includes(version.version) && version.version !== datasetVersion)
           throw new Error('Dataset update requires reset');
         if (!reset && version && [4, 5, 6].includes(version.version)) {
           await this.records
@@ -231,13 +259,16 @@ export class WorkflowRepository {
             ),
           );
         }
+        if (reset || version?.version !== datasetVersion) await this.seedDrafts(new Date());
         const items = await this.records.toArray();
         for (const item of items) if (item.payee !== undefined) identify(item.payee);
         // A manual invoice may outlive the claim that introduced a local payee.
-        for (const row of await this.invoices.toArray()) {
+        const vouchers = await this.invoices.toArray();
+        for (const row of vouchers) {
           if (row.payeeId.startsWith('local-')) identify(decodeURIComponent(row.payeeId.slice(6)));
         }
         return {
+          drafts: vouchers.filter(i => i.lines?.length && !i.posted && !i.deleted),
           tasks: await this.tasks.toArray(),
           items,
           plans: Object.fromEntries((await this.plans.toArray()).map((p) => [p.key, p.plan])),

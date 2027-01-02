@@ -1,0 +1,40 @@
+<section class="dept-card" aria-labelledby="draft-title">
+  <header class="dept-head">
+    <div class="dept-left">
+      <div class="dept-icon" aria-hidden="true">&#128196;</div>
+      <div>
+        <h2 class="dept-title" id="draft-title">Draft Invoices</h2>
+        <div class="dept-sub">All claims received on or before the cut-off</div>
+      </div>
+    </div>
+  </header>
+  <div class="controls">
+    <label>Cut-off Date
+      <input #date type="date" required [value]="cutoff()" (input)="cutoff.set(date.value)" />
+    </label>
+    <button matButton (click)="reset()">Reset to 45 days ago</button>
+  </div>
+  @if (!cutoff()) {
+    <p role="status">Choose a valid cut-off date.</p>
+  } @else {
+    <div class="scroll">
+      <table mat-table [dataSource]="rows()" aria-label="Draft invoices">
+        @for (column of columns; track column) {
+          <ng-container [matColumnDef]="column">
+            <th mat-header-cell *matHeaderCellDef>{{ labels[column] }}</th>
+            <td mat-cell *matCellDef="let row">{{ row[column] }}</td>
+          </ng-container>
+        }
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+    @if (!rows().length) {
+      <p>No draft invoices meet this cut-off.</p>
+    }
+    <footer>
+      <strong role="status">{{ rows().length }} draft {{ rows().length === 1 ? 'invoice' : 'invoices' }} &middot; {{ net() / 100 | currency }} net</strong>
+      <a matButton routerLink="/ledger" [queryParams]="{ tab: 'drafts' }">View all draft vouchers &rarr;</a>
+    </footer>
+  }
+</section>

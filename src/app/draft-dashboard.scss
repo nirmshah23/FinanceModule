@@ -1,0 +1,47 @@
+:host {
+  min-width: 0;
+  --accent: var(--blue);
+}
+.controls, footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.controls, footer, p {
+  padding: 6px 16px;
+  font-size: 13px;
+}
+footer {
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+}
+label, input {
+  font: 600 12px var(--sans);
+}
+input {
+  margin-left: 6px;
+  padding: 7px;
+  border: 1px solid var(--border-h);
+  border-radius: 7px;
+  color: var(--text);
+}
+.scroll {
+  overflow: auto;
+  max-height: 340px;
+}
+table {
+  min-width: 560px;
+
+}
+th, td {
+  padding-inline: 8px;
+  font-size: 12px;
+}
+.mat-column-net {
+  text-align: right;
+  font-weight: 700;
+}
+.mat-column-count {
+  text-align: center;
+}

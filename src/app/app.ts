@@ -1,3 +1,4 @@
+import { DraftDashboard } from './draft-dashboard';
 import { materialTable } from './material-table';
 import {
   MatNoDataRow,
@@ -68,6 +69,7 @@ class RowSelection {
     MatFooterRowDef,
     QueueTasks,
     DashboardActions,
+    DraftDashboard,
     TaskDashboard,
     RouterLink,
     MatButton,

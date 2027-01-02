@@ -61,10 +61,10 @@ it('reserves once, rejects stale edits and settles a zero voucher without paymen
   await invoices.execute(command);
   await expect(repo.execute(command)).rejects.toThrow();
   await expect(service.update({ ...claims[0], paymentAmountCents: 99 })).rejects.toThrow();
-  const rows = (await repo.snapshot()).invoices;
+  const rows = (await repo.snapshot()).invoices.filter(i => i.lines?.some(l => l.id === claims[0].id));
   expect(rows).toHaveLength(1);
   await invoices.execute({ op: 'post', rows, claims: [] });
-  const current = (await repo.snapshot()).invoices[0];
+  const current = (await repo.snapshot()).invoices.find(i => i.id === rows[0].id)!;
   expect(current.paid).toBe(current.posted);
   expect(current.payments).toHaveLength(0);
   expect(await repo.load()).toHaveLength(3);

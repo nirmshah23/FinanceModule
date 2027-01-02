@@ -12,7 +12,8 @@ import { ages, goalMet, taskDueRange, snapshot, validDate, validItem } from '../
 @Injectable({ providedIn: 'root' })
 export class WorkflowService {
   private repository = inject(WorkflowRepository);
-  private state = signal<WorkflowState>({ items: seedItems, plans: {}, tasks: seedTasks });
+  private state = signal<WorkflowState>({ drafts: [], items: seedItems, plans: {}, tasks: seedTasks });
+  readonly drafts = computed(() => this.state().drafts);
   readonly warning = signal('');
   readonly period = signal(0);
   readonly busy = signal(true);

@@ -1,3 +1,4 @@
+import type { Invoice } from './invoice';
 ﻿export type WorkItem = {
   id: string;
   queueId: string;
@@ -44,6 +45,7 @@ export interface QueueTask extends TaskDetails {
   done: boolean;
 }
 export interface WorkflowState {
+  drafts: Invoice[];
   tasks: QueueTask[];
   items: WorkItem[];
   plans: Record<string, Plan>;
