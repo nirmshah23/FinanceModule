@@ -4,6 +4,18 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   {
+    files: ['src/**/*.ts'],
+    ignores: ['src/app/core/repositories/**', '**/*.spec.ts', 'src/app/test-database.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['dexie', 'dexie/**'],
+          message: 'Access IndexedDB through src/app/core/repositories.',
+        }],
+      }],
+    },
+  },
+  {
     files: ['**/*.ts'],
     languageOptions: { parser: tseslint.parser },
     extends: [angular.configs.tsRecommended],

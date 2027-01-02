@@ -1,6 +1,14 @@
 ﻿import { Invoice, Line, Allocation, identify } from './invoice';
 import { WorkItem } from './workflow';
 export type Claim = Extract<WorkItem, { payee: string }>;
+export function draftsByCutoff(drafts: Invoice[], cutoff: string) {
+  return drafts.map(invoice => ({
+    invoice,
+    latest: invoice.lines!.reduce((date, line) => line.received > date ? line.received : date, ''),
+  })).filter(row => row.latest <= cutoff)
+    .sort((a, b) => a.latest.localeCompare(b.latest))
+    .map(row => row.invoice);
+}
 export const ready = 'claim-5',
   cleared = 'claim-7',
   remit = 'claim-6';

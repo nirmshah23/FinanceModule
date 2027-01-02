@@ -1,4 +1,4 @@
-﻿# Browser data architecture
+# Browser data architecture
 
 Apply this standard to every Finance Management workflow. Keep the [project standards](README.md) for synthetic data, financial calculations and verification in force.
 
@@ -20,4 +20,6 @@ Use transactions for related writes. Make storage failures visible and clearly l
 
 ## Verification
 
-Test first load, repeat load, changed records, totals, invalid inputs and reset. Check that simulated activity survives reload, historical comparisons stay stable and the standalone preview works offline.
+Test first load, repeat load, changed records, totals, invalid inputs and reset. Check that simulated activity survives reload and historical comparisons stay stable.
+
+Generate and verify the [offline preview](../implementation/README.md#optional-reviewer-preview) only when requested for sharing. Keep generated HTML out of version control.

@@ -8,6 +8,16 @@ Use the three links within Voucher Processing to move between stages. The counts
 
 History on posted and paid vouchers retains the amount, recipient, method, payment reference, batch reference when available and local issue and void times. Vouchers and activity persist in this browser profile. Reset voucher demo data requires confirmation and restores claims, ledger, vouchers, batches and payments together. Revenue, goals and tasks are preserved.
 
+## Check Run
+
+Choose **Start Check Run** on the [Draft Vouchers dashboard](workflow.md#draft-vouchers). Each confirmed step saves immediately in this browser. Back and Exit preserve completed work. Skip either of the first two steps to continue earlier work. Leaving or reloading clears unconfirmed selections and starts a new run summary.
+
+1. **Post Vouchers** uses the dashboard cut-off and [ledger posting rules](finance-ledger.md#posting-and-settlement). Expand a voucher to review claims. Select drafts and choose Next to review disbursements and final settlements.
+2. **Create Batch** lists all available posted vouchers, including manual vouchers. Newly posted vouchers are marked. Choose Next to combine the selection into one pending batch.
+3. **Issue Payments** lists all pending batches. Expand a batch to inspect its members. Confirm to issue one simulated check or ACH payment per voucher using the payee preference. All selected batches share a transaction. If another tab changes a batch, refresh and review the selection again.
+
+The completion screen counts postings and batch creations in this run and reports payments by method for the selected batches. View Issued Payments opens the payment downloads.
+
 ## Voucher types
 
 The demo uses five illustrative purposes from public/data/voucher-types.json. Finance Ledger assigns Claims automatically. Manual vouchers default to Other services. The three sample vouchers show Care coordination, Transportation and Laboratory. Edit a manual voucher in Posted Vouchers to change its type. Type has no effect on totals, batching or payment method.

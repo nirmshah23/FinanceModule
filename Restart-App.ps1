@@ -49,6 +49,7 @@ try {
     }
     Copy-Item "$PSScriptRoot\package*.json","$PSScriptRoot\tsconfig*.json" -Destination .
     Copy-Item "$PSScriptRoot\eslint.config.mjs","$PSScriptRoot\stylelint.config.mjs" -Destination .
+    Copy-Item "$PSScriptRoot\.spectral.yaml" -Destination .
     $config | ConvertTo-Json -Depth 40 | Set-Content angular.json -Encoding UTF8
 
     $lockHash = (Get-FileHash package-lock.json).Hash

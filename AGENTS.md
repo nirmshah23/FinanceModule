@@ -2,6 +2,10 @@
 
 Build an Angular-only, interactive mockup of the Finance Management module for a risk-bearing payer in US healthcare. The goal is to let reviewers explore financial workflows using fictional data.
 
+## Mandatory development philosophy
+
+Follow [Spec-Contract-Test Driven Development (SCTDD)](docs/standards/sctdd.md) for every change. Triage before coding, deliver one small end-to-end slice at a time and skip a gate only when its trigger is absent. Escalate and re-triage immediately if scope expands.
+
 ## Before making changes
 
 1. Read the [project standards](docs/standards/README.md) and any relevant rules linked there.

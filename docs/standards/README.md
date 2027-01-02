@@ -2,6 +2,8 @@
 
 This directory holds project-specific development rules and instructions. Add links here as more detailed standards are introduced.
 
+Follow [Spec-Contract-Test Driven Development](sctdd.md) for every change.
+
 ## Application scope
 
 - Target Angular 22, Angular Material 22 and Angular CDK 22. Keep Material and CDK on matching versions.
@@ -23,7 +25,9 @@ Design and test all portal screens for a minimum landscape viewport of **1024 CS
 
 ## Verification
 
-Run `npm run lint` to check Angular source and styles. Use `npm run build` for production verification.
+Run `npm run lint` to check Angular source, styles and OpenAPI exports. Use `npm run build` for production verification.
+
+Place each generated OpenAPI 3.0 or 3.1 entry point under `src/` in its own directory as `openapi.yaml`, `openapi.yml` or `openapi.json`. Run `npm run lint:openapi` for Spectral alone. Give every operation a unique operation ID and a success response. Keep fragments under other names.
 
 On Windows x64, run `.\Restart-App.ps1` from the project folder in PowerShell. Node 22.20.0 with npm is sufficient. Allow time for npm to download dependencies on the first run. Use `-Port 4300` to target a different port. Press Ctrl+C to stop the server.
 

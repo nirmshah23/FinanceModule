@@ -1,0 +1,122 @@
+﻿<main>
+  <header>
+    <div>
+      <small>Voucher Processing · Simulation</small>
+      <h1>{{ result() ? 'Check Run Complete' : 'Check Run' }}</h1>
+    </div>
+    @if (!result() && !busy()) { <a matButton routerLink="/">Exit</a> }
+  </header>
+  @if (result(); as paid) {
+    <section role="status">
+      <h2>{{ paid.net / 100 | currency }} issued</h2>
+      <p>Vouchers posted this run: {{ posted().length }}</p>
+      <p>Batches created: {{ created() }} · Batches paid: {{ paid.batches }}</p>
+      <p>Checks: {{ paid.checks }} · {{ paid.check / 100 | currency }}</p>
+      <p>ACH payments: {{ paid.achCount }} · {{ paid.ach / 100 | currency }}</p>
+      <footer>
+        <a matButton routerLink="/">Return to Workflow</a>
+        <a matButton="filled" routerLink="/payment-processing" [queryParams]="{step:'issued'}">View Issued Payments</a>
+      </footer>
+    </section>
+  } @else {
+    <mat-stepper #wizard linear [inert]="busy() || !!error()" animationDuration="0ms"
+      (selectionChange)="change($event.selectedIndex); $event.selectedStep.completed = false">
+      @for (title of titles; track title) {
+        <mat-step [label]="title" [completed]="false" />
+      }
+    </mat-stepper>
+    @if (error()) {
+      <section role="alert">{{ error() }} <button matButton (click)="refresh()">Refresh</button></section>
+    } @else {
+      <section [attr.aria-busy]="busy()">
+        <h2 aria-live="polite">{{ titles[stage()] }}</h2>
+        <p>{{ ['Select draft vouchers with all claims received by ' + (cutoff | date:'mediumDate') + '.',
+          'Select posted vouchers to combine into one batch.',
+          'Select pending batches to pay by each payee’s preferred method.'][stage()] }}</p>
+        <div class="scroll">
+          <table mat-table [dataSource]="rows()" [attr.aria-label]="titles[stage()]">
+            <ng-container matColumnDef="select">
+              <th mat-header-cell *matHeaderCellDef>
+                <mat-checkbox aria-label="Select all" [disabled]="busy() || !eligible().length"
+                  [checked]="!!chosen().length && chosen().length === eligible().length"
+                  [indeterminate]="!!chosen().length && chosen().length < eligible().length"
+                  (change)="selectAll($event.checked)" />
+              </th>
+              <td mat-cell *matCellDef="let row">
+                <mat-checkbox [aria-label]="'Select ' + row.id" [disabled]="busy() || !row.eligible"
+                  [checked]="selected().has(row.id)" (change)="toggle(row.id)" />
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef>{{ stage() === 2 ? 'Batch reference' : 'Voucher number' }}</th>
+              <td mat-cell *matCellDef="let row">
+                @if (stage() === 1) {
+                  {{ row.id }}
+                  @if (row.recent) { <small>Posted this run</small> }
+                } @else {
+                  <details>
+                    <summary>{{ row.id }}</summary>
+                    @if (stage() === 0) {
+                      @for (line of row.rows[0].lines; track line.id) {
+                        <p>{{ line.id }} · {{ line.plan }} · {{ line.amount / 100 | currency }}</p>
+                      }
+                    } @else {
+                      @for (item of row.rows; track item.id) {
+                        <p>{{ item.id }} · {{ payee(item.payeeId).name }} · {{ payee(item.payeeId).method }} · {{ item.amountCents / 100 | currency }}</p>
+                      }
+                    }
+                  </details>
+                  @if (!row.eligible) { <small>Requires a positive claim</small> }
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="payee">
+              <th mat-header-cell *matHeaderCellDef>Payee</th>
+              <td mat-cell *matCellDef="let row">{{ payee(row.rows[0].payeeId).name }}</td>
+            </ng-container>
+            <ng-container matColumnDef="claims">
+              <th mat-header-cell *matHeaderCellDef>Claims</th>
+              <td mat-cell *matCellDef="let row">{{ row.rows[0].lines.length }}</td>
+            </ng-container>
+            <ng-container matColumnDef="type">
+              <th mat-header-cell *matHeaderCellDef>Voucher type</th>
+              <td mat-cell *matCellDef="let row">{{ voucherType(row.rows[0].voucherTypeId).name }}</td>
+            </ng-container>
+            <ng-container matColumnDef="method">
+              <th mat-header-cell *matHeaderCellDef>Method</th>
+              <td mat-cell *matCellDef="let row">{{ payee(row.rows[0].payeeId).method }}</td>
+            </ng-container>
+            <ng-container matColumnDef="count">
+              <th mat-header-cell *matHeaderCellDef>Vouchers</th>
+              <td mat-cell *matCellDef="let row">{{ row.rows.length }}</td>
+            </ng-container>
+            @for (key of ['check','ach','net']; track key) {
+              <ng-container [matColumnDef]="key">
+                <th mat-header-cell *matHeaderCellDef>{{ key === 'check' ? 'Checks' : key === 'ach' ? 'ACH' : stage() ? 'Total' : 'Net amount' }}</th>
+                <td mat-cell *matCellDef="let row">{{ row[key] / 100 | currency }}</td>
+              </ng-container>
+            }
+            <tr mat-header-row *matHeaderRowDef="columns[stage()]; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns[stage()]"></tr>
+          </table>
+        </div>
+        @if (!rows().length) {
+          <p role="status">{{ busy() ? 'Loading…' : ['No drafts meet this cut-off.', 'No posted vouchers available.', 'No pending batches to pay.'][stage()] }}</p>
+        }
+        <footer>
+          <strong role="status">{{ chosen().length }} {{ stage() === 2 ? 'batches' : 'vouchers' }} selected · {{ summary().net / 100 | currency }}
+            @if (stage() === 2) {
+              <small>{{ members().length }} payments · Checks {{ summary().check / 100 | currency }} · ACH {{ summary().ach / 100 | currency }}</small>
+            }
+          </strong>
+          @if (stage()) { <button matButton [disabled]="busy()" (click)="wizard.previous()">Back</button> }
+          @if (stage() < 2) { <button matButton [disabled]="busy()" (click)="advance(wizard)">Skip</button> }
+          <button matButton="filled" [disabled]="busy() || !chosen().length" (click)="submit(wizard)">
+            {{ stage() === 2 ? 'Issue Payments' : 'Next' }}
+          </button>
+        </footer>
+      </section>
+      <p>Confirmed steps are saved in this browser. Back and Exit preserve completed actions.</p>
+    }
+  }
+</main>

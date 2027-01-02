@@ -1,0 +1,63 @@
+﻿main {
+  max-width: 1350px;
+  margin: auto;
+  padding: 24px;
+  color: #24334a;
+}
+
+header, footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+section, mat-stepper {
+  display: block;
+  margin-top: 16px;
+  background: white;
+  border: 1px solid #dae2ee;
+  border-radius: 12px;
+}
+
+section { padding: 20px; }
+h1 { font-size: 28px; }
+h2 { font-size: 20px; }
+
+small {
+  display: block;
+  color: var(--blue);
+  font-weight: 600;
+}
+
+p {
+  font-size: 14px;
+  color: #526278;
+}
+
+.scroll {
+  max-height: 45vh;
+  overflow: auto;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+
+th, td { padding-inline: 8px; }
+
+.mat-column-net, .mat-column-ach, .mat-column-check {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+footer {
+  border-top: 1px solid #dae2ee;
+  padding-top: 16px;
+  margin-top: 12px;
+}
+
+strong { margin-right: auto; }

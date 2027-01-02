@@ -86,15 +86,21 @@ export class InvoiceService {
     return this.commit(this.members(id).map(row => ({...row, batchId: undefined})));
   }
   issue(batchId: string) {
-    const rows = this.members(batchId);
+    return this.issueBatches([batchId]);
+  }
+  async issueBatches(batchIds: string[]) {
+    if (!batchIds.length || new Set(batchIds).size !== batchIds.length)
+      throw Error('Select one or more distinct pending batches.');
+    const rows = batchIds.flatMap(id => this.members(id));
     const issuedAt = new Date().toISOString();
     return this.commit(
       rows.map((row) => {
+        if (row.deleted || activePayment(row)) throw Error('Voucher unavailable for payment.');
         const recipient = payee(row.payeeId);
         const payment = {
           id: crypto.randomUUID(),
           issuedAt,
-          batchId,
+          batchId: row.batchId,
           method: recipient.method,
           recipient: recipient.name,
           payeeId: row.payeeId,

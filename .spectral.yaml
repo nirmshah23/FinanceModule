@@ -1,0 +1,18 @@
+extends: spectral:oas
+rules:
+  operation-operationId: error
+  operation-success-response: error
+  openapi-document:
+    description: Export an OpenAPI 3.0 or 3.1 document.
+    severity: error
+    given: '$'
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required: [openapi]
+          properties:
+            openapi:
+              type: string
+              pattern: '^3\.[01]\.\d+$'

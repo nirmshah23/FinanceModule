@@ -3,7 +3,7 @@
     <div class="dept-left">
       <div class="dept-icon" aria-hidden="true">&#128196;</div>
       <div>
-        <h2 class="dept-title" id="draft-title">Draft Invoices</h2>
+        <h2 class="dept-title" id="draft-title">Draft Vouchers</h2>
         <div class="dept-sub">All claims received on or before the cut-off</div>
       </div>
     </div>
@@ -18,7 +18,7 @@
     <p role="status">Choose a valid cut-off date.</p>
   } @else {
     <div class="scroll">
-      <table mat-table [dataSource]="rows()" aria-label="Draft invoices">
+      <table mat-table [dataSource]="rows()" aria-label="Draft vouchers">
         @for (column of columns; track column) {
           <ng-container [matColumnDef]="column">
             <th mat-header-cell *matHeaderCellDef>{{ labels[column] }}</th>
@@ -30,11 +30,11 @@
       </table>
     </div>
     @if (!rows().length) {
-      <p>No draft invoices meet this cut-off.</p>
+      <p>No draft vouchers meet this cut-off.</p>
     }
     <footer>
-      <strong role="status">{{ rows().length }} draft {{ rows().length === 1 ? 'invoice' : 'invoices' }} &middot; {{ net() / 100 | currency }} net</strong>
-      <a matButton routerLink="/ledger" [queryParams]="{ tab: 'drafts' }">View all draft vouchers &rarr;</a>
+      <strong role="status">{{ rows().length }} draft {{ rows().length === 1 ? 'voucher' : 'vouchers' }} &middot; {{ net() / 100 | currency }} net</strong>
+      <a matButton routerLink="/check-run" [queryParams]="{ cutoff: cutoff() }">Start Check Run</a>
     </footer>
   }
 </section>
